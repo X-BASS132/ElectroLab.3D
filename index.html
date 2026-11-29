@@ -1,343 +1,1469 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ElectroLab 3D — Simulación de Electricidad</title>
-<!-- KaTeX para renderizado matemático profesional -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-<style>
-  :root {
-    --bg-board: #0b0f19;
-    --panel-bg: rgba(15, 23, 42, 0.90);
-    --panel-border: rgba(56, 189, 248, 0.25);
-    --accent: #38bdf8;
-    --accent-glow: rgba(56, 189, 248, 0.4);
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-  }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" href="data:,">
+    <title>ig:@choq.yn · Laboratorio de Óptica Geométrica y Física 2D</title>
 
-  * { box-sizing: border-box; user-select: none; }
+    <!-- Tailwind CSS, React 18, ReactDOM y Babel -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-  html, body {
-    height: 100%;
-    margin: 0;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background: var(--bg-board);
-    color: var(--text);
-    overflow: hidden;
-  }
+    <!-- KaTeX para fórmulas matemáticas nítidas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 
-  #app {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    width: 100vw;
-  }
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
 
-  /* Barra Superior Centrada */
-  header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 24px;
-    background: var(--panel-bg);
-    border-bottom: 1px solid var(--panel-border);
-    backdrop-filter: blur(12px);
-    z-index: 20;
-  }
+        html, body { margin: 0; padding: 0; background: #0a0322; }
+        body { font-family: 'Nunito', sans-serif; overflow-x: hidden; -webkit-tap-highlight-color: transparent; color: #fff; }
+        button { user-select: none; -webkit-user-select: none; min-height: 44px; min-width: 44px; }
+        html { font-size: clamp(14px, min(calc(5px + 0.83vw), calc(3px + 1.75vh)), 40px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; max-width: 100%; overflow-x: hidden; }
 
-  .brand {
-    font-weight: 800;
-    font-size: 18px;
-    letter-spacing: 1px;
-    color: var(--accent);
-  }
+        /* Fondo neón principal de TuProfe20 Lab */
+        .app-bg {
+            background:
+                radial-gradient(circle at 12% 18%, rgba(255, 0, 170, 0.35), transparent 38%),
+                radial-gradient(circle at 88% 12%, rgba(0, 229, 255, 0.30), transparent 40%),
+                radial-gradient(circle at 70% 92%, rgba(198, 255, 0, 0.16), transparent 42%),
+                linear-gradient(135deg, #0a0322 0%, #1b0a52 45%, #33084f 100%);
+        }
+        .blob { position: absolute; width: 42vmax; height: 42vmax; border-radius: 9999px; filter: blur(90px); opacity: 0.24; animation: blobMove 20s ease-in-out infinite; }
+        @keyframes blobMove { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(6vw,-4vh) scale(1.1); } 66% { transform: translate(-5vw,5vh) scale(0.92); } }
 
-  .nav-tabs {
-    display: flex;
-    gap: 10px;
-  }
+        .neon-text { background: linear-gradient(90deg, #00f0ff, #ff3df2, #ffe600); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .neon-text-big { background: linear-gradient(90deg, #00f0ff 0%, #ff3df2 40%, #ff9a00 70%, #c6ff00 100%); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; filter: drop-shadow(0 0 18px rgba(255, 61, 242, 0.45)); }
+        @keyframes shine { to { background-position: 200% center; } }
 
-  .tab-btn {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--panel-border);
-    color: var(--text);
-    padding: 8px 16px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 13px;
-    transition: all 0.2s ease;
-  }
+        @keyframes floatUp { 0% { transform: translateY(105vh) rotate(0deg); } 100% { transform: translateY(-110vh) rotate(360deg); } }
+        @keyframes slideInRight { 0% { opacity: 0; transform: translateX(14px); } 100% { opacity: 1; transform: translateX(0); } }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.6); } 70% { opacity: 1; transform: scale(1.08); } 100% { transform: scale(1); } }
+        @keyframes fadeUp { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes robotFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        @keyframes robotThinkTilt { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(6deg) translateY(-3px); } }
+        @keyframes robotJump { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-14px); } }
+        @keyframes owlBlink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.12); } }
+        @keyframes owlWingFlap { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-18deg); } }
+        @keyframes confettiExplosion { 0% { transform: translate(0,0) scale(1) rotate(0deg); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(0) rotate(var(--rot)); opacity: 0; } }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
-  .tab-btn:hover {
-    background: rgba(56, 189, 248, 0.15);
-  }
+        .animate-floatUp { animation: floatUp linear infinite; }
+        .animate-slideInRight { animation: slideInRight 0.3s ease-out forwards; }
+        .animate-popIn { animation: popIn 0.45s cubic-bezier(.2,.9,.3,1.3) both; }
+        .animate-fadeUp { animation: fadeUp 0.35s ease-out both; }
+        .animate-robotFloat { animation: robotFloat 3s ease-in-out infinite; }
+        .animate-robotThinkTilt { animation: robotThinkTilt 2s ease-in-out infinite; }
+        .animate-robotJump { animation: robotJump 1s cubic-bezier(0.28, 0.84, 0.42, 1) infinite; }
+        .animate-owlBlink { transform-box: fill-box; transform-origin: center; animation: owlBlink 4.2s infinite; }
+        .animate-owlWing { transform-box: fill-box; transform-origin: top center; animation: owlWingFlap 1.2s ease-in-out infinite; }
+        .animate-confettiExplosion { animation: confettiExplosion 1.8s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        .animate-shake { animation: shake 0.35s ease-in-out 2; }
 
-  .tab-btn.active {
-    background: var(--accent);
-    color: #0b0f19;
-    box-shadow: 0 0 15px var(--accent-glow);
-  }
+        .thin-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+        .thin-scroll::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.45); border-radius: 9999px; }
+        .thin-scroll { scrollbar-width: thin; scrollbar-color: rgba(124,58,237,0.45) transparent; }
 
-  /* Contenedor Principal de la Simulación */
-  .main-container {
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: relative;
-    overflow: hidden;
-    padding: 20px;
-  }
+        .safe-x { padding-left: max(0.6rem, env(safe-area-inset-left)); padding-right: max(0.6rem, env(safe-area-inset-right)); }
+        .safe-t { padding-top: max(0.5rem, env(safe-area-inset-top)); }
+        .safe-b { padding-bottom: max(0.4rem, env(safe-area-inset-bottom)); }
+        .screen-min { min-height: 100vh; min-height: 100dvh; }
 
-  .sim-view {
-    display: none;
-    width: 100%;
-    max-width: 1200px;
-    height: 100%;
-    max-height: 750px;
-    background: rgba(11, 15, 25, 0.8);
-    border: 1px solid var(--panel-border);
-    border-radius: 20px;
-    box-shadow: var(--shadow);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
+        /* Selector superior de experimentos ópticos */
+        .sys-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; }
+        @media (min-width: 640px) { .sys-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (min-width: 1024px) { .sys-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 
-  .sim-view:not(.active) { display: none !important; }
+        /* Disposición estricta 2/3 (gráfico) y 1/3 (paneles) en pantallas grandes */
+        .split { display: flex; flex-direction: column; }
+        .split-main { width: 100%; }
+        .split-side { width: 100%; border-top: 3px solid #fff; }
+        @media (min-width: 1024px), (orientation: landscape) and (min-width: 640px) {
+            .split { flex-direction: row; }
+            .split-main { flex: 0 0 66.666667%; max-width: 66.666667%; min-width: 0; }
+            .split-side { flex: 0 0 33.333333%; max-width: 33.333333%; min-width: 0; border-top: 0; border-left: 3px solid #fff; }
+        }
+        @media (min-width: 1024px) and (min-height: 620px) {
+            .lab-shell { height: 100vh; height: 100dvh; }
+            .lab-main { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+            .stage { flex: 1 1 0; min-height: 0; }
+            .split { flex: 1 1 0; min-height: 0; }
+            .split-main, .split-side { min-height: 0; }
+            .scroll-y { overflow-y: auto; }
+        }
 
-  .sim-header {
-    padding: 16px 24px;
-    background: rgba(15, 23, 42, 0.6);
-    border-bottom: 1px solid var(--panel-border);
-  }
+        /* KaTeX */
+        .katex { font-weight: 800 !important; }
+        .katex-display { margin: 0 !important; padding: 0 !important; }
+        .m-step .katex { font-size: clamp(0.95rem, 1.15vw, 1.2rem) !important; color: #0f172a; }
+        .m-final .katex { font-size: clamp(1.05rem, 1.25vw, 1.35rem) !important; color: #065f46; }
+        .m-head .katex { font-size: 1.12em !important; color: #ffe600; }
+        .m-dark .katex { color: #0f172a; }
+        .m-white .katex { color: #ffffff; }
+        .m-inline .katex { font-size: 1.05em !important; }
+        .m-card .katex { font-size: 0.98rem !important; color: #0f172a; }
+        .tex-wrap { max-width: 100%; overflow-wrap: anywhere; line-height: 1.95; }
 
-  .sim-header h2 { margin: 0 0 6px 0; font-size: 20px; color: var(--accent); }
-  .sim-header p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
-
-  .sim-canvas-area {
-    flex: 1;
-    position: relative;
-    background: #060913;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    cursor: crosshair;
-  }
-
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  /* Panel de Control Lateral / Inferior */
-  .control-panel {
-    padding: 16px 24px;
-    background: var(--panel-bg);
-    border-top: 1px solid var(--panel-border);
-    display: flex;
-    gap: 20px;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-  }
-
-  .control-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 13px;
-  }
-
-  .control-group label { color: var(--muted); font-weight: 600; }
-  
-  input[type="range"] {
-    accent-color: var(--accent);
-    cursor: pointer;
-  }
-
-  button.action-btn {
-    background: var(--accent);
-    color: #0b0f19;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 8px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform 0.1s;
-  }
-  button.action-btn:active { transform: scale(0.95); }
-
-  /* Modal de Ayuda */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(8px);
-    display: none;
-    justify-content: center;
-    align-items: center;
-    z-index: 100;
-  }
-
-  .modal {
-    background: #0f172a;
-    border: 1px solid var(--panel-border);
-    width: min(600px, 90vw);
-    padding: 24px;
-    border-radius: 20px;
-    box-shadow: var(--shadow);
-  }
-
-  .modal h3 { margin-top: 0; color: var(--accent); }
-  .modal p { color: var(--muted); font-size: 14px; line-height: 1.6; }
-  .modal-close {
-    background: var(--accent);
-    color: #0b0f19;
-    border: none;
-    padding: 8px 20px;
-    border-radius: 8px;
-    font-weight: 700;
-    cursor: pointer;
-    float: right;
-    margin-top: 15px;
-  }
-</style>
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+            .animate-floatUp, .blob, .animate-confettiExplosion { display: none !important; }
+        }
+    </style>
 </head>
 <body>
+    <div id="root"></div>
 
-<div id="app">
-  <header>
-    <div class="brand">⚡ ELECTROLAB 3D</div>
-    <div class="nav-tabs">
-      <button class="tab-btn active" onclick="switchTab(0)">1. Fuerza Eléctrica</button>
-      <button class="tab-btn" onclick="switchTab(1)">2. Campo Eléctrico</button>
-      <button class="tab-btn" onclick="switchTab(2)">3. Potencial</button>
-      <button class="tab-btn" onclick="switchTab(3)">4. Circuitos & Joule</button>
-      <button class="tab-btn" onclick="openHelp()" style="border-color: var(--accent);">❓ Ayuda</button>
-    </div>
-  </header>
+    <script type="text/babel">
+        const { useState, useEffect, useRef, memo, useCallback, useMemo } = React;
 
-  <div class="main-container">
-    <!-- MÓDULO 1: FUERZA ELÉCTRICA -->
-    <div class="sim-view active" id="sim-0">
-      <div class="sim-header">
-        <h2>1. Fuerza Eléctrica (Ley de Coulomb)</h2>
-        <p>Calcula la fuerza de atracción o repulsión entre dos cargas puntuales. Puedes arrastrar las cargas libremente por el lienzo.</p>
-      </div>
-      <div class="sim-canvas-area">
-        <canvas id="canvas-coulomb"></canvas>
-      </div>
-      <div class="control-panel">
-        <div class="control-group">
-          <label>Carga 1 ($q_1$): <span id="val-q1">+2.0 µC</span></label>
-          <input type="range" id="range-q1" min="-5" max="5" step="0.5" value="2">
-        </div>
-        <div class="control-group">
-          <label>Carga 2 ($q_2$): <span id="val-q2">-2.0 µC</span></label>
-          <input type="range" id="range-q2" min="-5" max="5" step="0.5" value="-2">
-        </div>
-        <div id="coulomb-info" style="font-family: monospace; font-size: 14px; color: var(--accent);">Fuerza: 0.00 N</div>
-      </div>
-    </div>
+        // =========================================================================
+        // 1. ICONOS SVG INLINE Y CONTROLADOR DE AUDIO
+        // =========================================================================
+        const Icon = ({ paths, className = "", size = 24, fill = "none", strokeWidth = "2.5" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} dangerouslySetInnerHTML={{ __html: paths }} />
+        );
 
-    <!-- MÓDULO 2: CAMPO ELÉCTRICO -->
-    <div class="sim-view" id="sim-1">
-      <div class="sim-header">
-        <h2>2. Campo Eléctrico ($\vec{E}$)</h2>
-        <p>Visualiza las líneas de campo eléctrico generadas por cargas. Las líneas nacen en cargas positivas y mueren en negativas.</p>
-      </div>
-      <div class="sim-canvas-area">
-        <canvas id="canvas-field"></canvas>
-      </div>
-      <div class="control-panel">
-        <div class="control-group">
-          <button class="action-btn" onclick="addFieldCharge(1)">+ Añadir Carga Positiva</button>
-          <button class="action-btn" onclick="addFieldCharge(-1)" style="background:#fb7185;">- Añadir Carga Negativa</button>
-          <button class="action-btn" onclick="clearFieldCharges()" style="background:transparent; border:1px solid var(--panel-border); color:var(--text);">Limpiar</button>
-        </div>
-        <div class="control-group"><span style="color:var(--muted)">Haz clic en el lienzo para colocar cargas.</span></div>
-      </div>
-    </div>
+        const VolumeX = (p) => <Icon {...p} paths='<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>' />;
+        const Volume2 = (p) => <Icon {...p} paths='<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>' />;
+        const Rocket = (p) => <Icon {...p} paths='<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>' />;
+        const Home = (p) => <Icon {...p} paths='<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>' />;
+        const ChevronLeft = (p) => <Icon {...p} paths='<polyline points="15 18 9 12 15 6"/>' />;
+        const ChevronRight = (p) => <Icon {...p} paths='<polyline points="9 18 15 12 9 6"/>' />;
+        const InstagramIcon = (p) => <Icon {...p} paths='<rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>' />;
 
-    <!-- MÓDULO 3: POTENCIAL ELÉCTRICO -->
-    <div class="sim-view" id="sim-2">
-      <div class="sim-header">
-        <h2>3. Potencial Eléctrico ($V$) y Energía Potencial ($U$)</h2>
-        <p>El potencial eléctrico en un punto representa el trabajo necesario para traer una carga unitaria desde el infinito.</p>
-      </div>
-      <div class="sim-canvas-area">
-        <canvas id="canvas-potential"></canvas>
-      </div>
-      <div class="control-panel">
-        <div class="control-group">
-          <label>Carga de Prueba ($q_0$): <span id="val-q0">+1.0 µC</span></label>
-          <input type="range" id="range-q0" min="-5" max="5" step="0.5" value="1">
-        </div>
-        <div id="potential-info" style="font-family: monospace; font-size: 14px; color: var(--accent);">Potencial V: 0.0 V | Energía U: 0.0 J</div>
-      </div>
-    </div>
+        const AudioController = {
+            ctx: null, muted: false, bgmNode: null,
+            init: function() {
+                if (this.ctx) return;
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) this.ctx = new AudioContext();
+            },
+            startBGM: function() {
+                if (!this.ctx) return;
+                if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+                if (this.bgmNode) return;
+                const mainGain = this.ctx.createGain();
+                mainGain.gain.value = this.muted ? 0 : 0.04;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 760;
+                filter.connect(mainGain);
+                mainGain.connect(this.ctx.destination);
+                this.bgmNode = { mainGain, filter, interval: null };
+                const chords = [[55, 60, 64, 71], [52, 57, 64, 71], [53, 57, 60, 64], [50, 55, 59, 64]];
+                let chordIndex = 0;
+                const playChord = () => {
+                    if (!this.ctx || this.ctx.state !== 'running') return;
+                    const chord = chords[chordIndex];
+                    chordIndex = (chordIndex + 1) % chords.length;
+                    chord.forEach((midi, i) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+                        const now = this.ctx.currentTime;
+                        const delay = i * 0.2;
+                        gain.gain.setValueAtTime(0, now + delay);
+                        gain.gain.linearRampToValueAtTime(0.14, now + delay + 2);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 7.5);
+                        osc.connect(gain); gain.connect(filter);
+                        osc.start(now + delay); osc.stop(now + delay + 7.5);
+                    });
+                };
+                playChord();
+                this.bgmNode.interval = setInterval(playChord, 6000);
+            },
+            play: function(type) {
+                if (this.muted || !this.ctx) return;
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                const now = this.ctx.currentTime;
+                if (type === 'pop') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(840, now + 0.1);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    osc.start(now); osc.stop(now + 0.1);
+                } else if (type === 'pop-reverse') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(640, now);
+                    osc.frequency.exponentialRampToValueAtTime(280, now + 0.12);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+                    osc.start(now); osc.stop(now + 0.12);
+                } else if (type === 'success') {
+                    osc.disconnect();
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                        const o = this.ctx.createOscillator();
+                        const g = this.ctx.createGain();
+                        o.type = 'triangle'; o.frequency.value = freq;
+                        o.connect(g); g.connect(this.ctx.destination);
+                        const startTime = now + (i * 0.07);
+                        g.gain.setValueAtTime(0, startTime);
+                        g.gain.linearRampToValueAtTime(0.16, startTime + 0.04);
+                        g.gain.linearRampToValueAtTime(0, startTime + 0.35);
+                        o.start(startTime); o.stop(startTime + 0.35);
+                    });
+                } else if (type === 'swoosh') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(280, now);
+                    osc.frequency.exponentialRampToValueAtTime(75, now + 0.18);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+                    osc.start(now); osc.stop(now + 0.18);
+                }
+            },
+            toggleMute: function() {
+                this.muted = !this.muted;
+                if (this.bgmNode && this.ctx) {
+                    this.bgmNode.mainGain.gain.setTargetAtTime(this.muted ? 0 : 0.04, this.ctx.currentTime, 0.1);
+                }
+                return this.muted;
+            }
+        };
 
-    <!-- MÓDULO 4: CAPACIDAD, RESISTENCIA Y KIRCHHOFF -->
-    <div class="sim-view" id="sim-3">
-      <div class="sim-header">
-        <h2>4. Capacidad, Resistencia, Efecto Joule y Kirchhoff</h2>
-        <p>Analiza la Ley de Ohm ($V = I \cdot R$), la disipación térmica por <strong>Efecto Joule</strong> ($P = I^2 \cdot R$) y nodos de corriente.</p>
-      </div>
-      <div class="sim-canvas-area">
-        <canvas id="canvas-circuit"></canvas>
-      </div>
-      <div class="control-panel">
-        <div class="control-group">
-          <label>Voltaje ($V$): <span id="val-volt">12 V</span></label>
-          <input type="range" id="range-volt" min="1" max="24" step="1" value="12">
-        </div>
-        <div class="control-group">
-          <label>Resistencia ($R$): <span id="val-res">10 Ω</span></label>
-          <input type="range" id="range-res" min="2" max="50" step="2" value="10">
-        </div>
-        <div id="circuit-info" style="font-family: monospace; font-size: 13px; color: var(--accent);">Corriente: 1.20 A | Potencia (Joule): 14.4 W</div>
-      </div>
-    </div>
-  </div>
-</div>
+        const sfx = (t) => { AudioController.init(); AudioController.play(t); };
+        const fmt = (x, dec = 0) => {
+            const s = Number(x).toFixed(dec);
+            let [ent, frac] = s.split('.');
+            const neg = ent.startsWith('-'); if (neg) ent = ent.slice(1);
+            if (ent.length > 3) ent = ent.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
+            return (neg ? '-' : '') + ent + (frac ? ',' + frac : '');
+        };
 
-<!-- Modal de Ayuda -->
-<div class="modal-backdrop" id="helpModal">
-  <div class="modal">
-    <h3>📖 Guía de Uso — ElectroLab 3D</h3>
-    <p><strong>1. Fuerza Eléctrica:</strong> Arrastra las esferas con el cursor para cambiar su distancia ($r$). Utiliza los controles deslizantes inferiores para modificar el valor y signo de las cargas $q_1$ y $q_2$.</p>
-    <p><strong>2. Campo Eléctrico:</strong> Haz clic en cualquier parte del área negra para desplegar cargas puntuales y observa cómo se calcula la malla vectorial en tiempo real.</p>
-    <p><strong>3. Potencial Eléctrico:</strong> Mueve la carga de prueba para medir el potencial escalar y la energía potencial acumulada.</p>
-    <p><strong>4. Circuitos y Efecto Joule:</strong> Modifica el voltaje y la resistencia para ver en tiempo real la intensidad de corriente y el calor disipado.</p>
-    <button class="modal-close" onclick="closeHelp()">¡Entendido!</button>
-  </div>
-</div>
+        const IgLink = ({ className = "" }) => (
+            <a href="https://www.instagram.com/choq.yn/" target="_blank" rel="noopener noreferrer" 
+               className={`inline-flex items-center gap-1 text-[#ffe600] hover:text-[#fff] transition-colors underline decoration-dotted font-black ${className}`}>
+                <InstagramIcon size={16} /> ig:@choq.yn
+            </a>
+        );
 
-<script>
-  function switchTab(index) {
-    document.querySelectorAll('.tab-btn').forEach((btn, i) => {
-      if(i < 4) btn.classList.toggle('active', i === index);
-    });
-    document.querySelectorAll('.sim-view').forEach((view, i) => {
-      view.classList.toggle('active', i === index);
-    });
-  }
+        // =========================================================================
+        // 3. MASCOTA CIENTÍFICA (BÚHO CON GAFAS ÓPTICAS) + KATEX
+        // =========================================================================
+        const RobotAssistant = ({ step, maxSteps, isHighlighting }) => {
+            const isFinalStep = step >= maxSteps;
+            const isThinking = step === maxSteps - 1 && maxSteps > 1;
+            const getContainerAnim = () => isFinalStep ? 'animate-robotJump' : isThinking ? 'animate-robotThinkTilt' : 'animate-robotFloat';
+            const lensGlow = isFinalStep ? '#34d399' : isHighlighting ? '#fde047' : '#38bdf8';
 
-  function openHelp() { document.getElementById('helpModal').style.display = 'flex'; }
-  function closeHelp() { document.getElementById('helpModal').style.display = 'none'; }
+            return (
+                <div className={`relative flex flex-col items-center drop-shadow-xl select-none ${getContainerAnim()}`} aria-label="Búho Científico ig:@choq.yn">
+                    <svg width="64" height="68" viewBox="0 0 64 68" className="overflow-visible">
+                        <polygon points="15,18 10,5 24,14" fill="#7c3aed" stroke="#e9d5ff" strokeWidth="1.8" />
+                        <polygon points="49,18 54,5 40,14" fill="#7c3aed" stroke="#e9d5ff" strokeWidth="1.8" />
+                        <path d="M13,34 C4,36 3,50 14,54" fill="#6d28d9" stroke="#ddd6fe" strokeWidth="1.8"
+                            className={(step > 0 || isHighlighting || isFinalStep) ? 'animate-owlWing' : ''} />
+                        <path d="M51,34 C60,36 61,50 50,54" fill="#6d28d9" stroke="#ddd6fe" strokeWidth="1.8"
+                            style={{ transformBox: 'fill-box', transformOrigin: 'top center', transform: isFinalStep ? 'rotate(18deg)' : undefined }} />
+                        <ellipse cx="32" cy="39" rx="20" ry="22" fill="#8b5cf6" stroke="#ffffff" strokeWidth="2.2" />
+                        <ellipse cx="32" cy="45" rx="12" ry="13" fill="#f5d0fe" />
+                        <circle cx="23" cy="28" r="8.5" fill="#0f172a" stroke={lensGlow} strokeWidth="2.6" />
+                        <circle cx="41" cy="28" r="8.5" fill="#0f172a" stroke={lensGlow} strokeWidth="2.6" />
+                        <line x1="31.5" y1="28" x2="32.5" y2="28" stroke="#fde047" strokeWidth="2.5" />
+                        <g className="animate-owlBlink">
+                            <circle cx="23" cy="28" r={isHighlighting ? "4.5" : "3.6"} fill={lensGlow} />
+                            <circle cx="41" cy="28" r={isHighlighting ? "4.5" : "3.6"} fill={lensGlow} />
+                            <circle cx="21.5" cy="26.5" r="1.3" fill="#ffffff" />
+                            <circle cx="39.5" cy="26.5" r="1.3" fill="#ffffff" />
+                        </g>
+                        <polygon points="32,31 27,38 37,38" fill="#fbbf24" stroke="#92400e" strokeWidth="1.2" />
+                        <path d="M24,60 L24,65 M21,65 L27,65 M40,60 L40,65 M37,65 L43,65" stroke="#fbbf24" strokeWidth="2.4" strokeLinecap="round" />
+                    </svg>
+                </div>
+            );
+        };
 
-  // Inicialización básica de lienzos interactivos
-  window.onload = () => {
-    // Aquí puedes añadir la lógica de renderizado de los canvas si lo requieres
-  };
-</script>
+        const KT_OPTS = { throwOnError: false, strict: false, trust: true };
+        const Tex = memo(({ tex, className = '', block = false, wrap = true }) => {
+            const ref = useRef(null);
+            useEffect(() => {
+                if (!ref.current || !window.katex) return;
+                try { window.katex.render((block ? '\\displaystyle ' : '') + tex, ref.current, { ...KT_OPTS, displayMode: false }); }
+                catch (e) { ref.current.textContent = tex; }
+            }, [tex, block]);
+            return <span ref={ref} className={`${block ? 'block' : 'inline'} ${wrap && block ? 'tex-wrap' : ''} ${className}`} />;
+        });
+
+        const Tx = ({ text, hl = 'text-[#ff2e93]', mathClass = 'm-inline' }) => (
+            <>{String(text).split('$').map((seg, i) => i % 2
+                ? <span key={i} className={mathClass}><Tex tex={seg} /></span>
+                : seg.split('**').map((p, j) => j % 2 ? <strong key={i + '-' + j} className={`font-black ${hl}`}>{p}</strong> : <span key={i + '-' + j}>{p}</span>))}</>
+        );
+
+        const RobotSays = ({ text, step = 0, maxSteps = 1, highlight = false, className = '' }) => (
+            <div className={`flex items-end gap-3 ${className}`}>
+                <div className="shrink-0 pt-2 pl-1"><RobotAssistant step={step} maxSteps={maxSteps} isHighlighting={highlight} /></div>
+                <div key={text} className="relative flex-1 min-w-0 animate-slideInRight bg-white text-slate-800 rounded-2xl rounded-bl-sm px-3 sm:px-4 py-2 font-bold text-sm sm:text-base leading-snug border-[3px] border-[#00f0ff] shadow-[0_0_22px_rgba(0,240,255,0.45)] m-dark"><Tx text={text} /></div>
+            </div>
+        );
+
+        // =========================================================================
+        // 4. PIZARRA DIGITAL
+        // =========================================================================
+        const PEN_COLORS = [
+            { name: 'Rojo', hex: '#ef4444' }, { name: 'Azul', hex: '#2563eb' }, { name: 'Verde', hex: '#16a34a' },
+            { name: 'Negro', hex: '#0f172a' }, { name: 'Magenta', hex: '#ff2e93' }, { name: 'Amarillo', hex: '#facc15' }
+        ];
+
+        const useWhiteboard = () => {
+            const canvasRef = useRef(null);
+            const highlightRef = useRef(null);
+            const highlightStrokes = useRef([]);
+            const highlightFrame = useRef(null);
+            const [tool, setTool] = useState('use');
+            const [color, setColor] = useState('#ef4444');
+            const [penWidth, setPenWidth] = useState(6);
+            const [highlightWidth, setHighlightWidth] = useState(26);
+            const pts = useRef([]); const snap = useRef(null); const pid = useRef(null); const hist = useRef([]);
+            const shiftLine = useRef(false);
+            const drawing = tool !== 'use';
+
+            useEffect(() => {
+                const cv = canvasRef.current; if (!cv) return;
+                let raf = null;
+                const fit = () => {
+                    if (raf) cancelAnimationFrame(raf);
+                    raf = requestAnimationFrame(() => {
+                        const w = Math.floor(cv.clientWidth), h = Math.floor(cv.clientHeight);
+                        if (w <= 0 || h <= 0 || (cv.width === w && cv.height === h)) return;
+                        let copy = null;
+                        if (cv.width > 0 && cv.height > 0) {
+                            copy = document.createElement('canvas'); copy.width = cv.width; copy.height = cv.height;
+                            copy.getContext('2d').drawImage(cv, 0, 0);
+                        }
+                        cv.width = w; cv.height = h;
+                        const hl = highlightRef.current;
+                        if (hl) { hl.width = w; hl.height = h; highlightStrokes.current = []; }
+                        if (copy) cv.getContext('2d').drawImage(copy, 0, 0, copy.width, copy.height, 0, 0, w, h);
+                        hist.current = [];
+                    });
+                };
+                const ro = new ResizeObserver(fit); ro.observe(cv); fit();
+                return () => { if (raf) cancelAnimationFrame(raf); ro.disconnect(); };
+            }, []);
+
+            const straightPoints = (raw) => {
+                if (raw.length < 2) return raw;
+                const a = raw[0], b = raw[raw.length - 1];
+                const dx = b.x - a.x, dy = b.y - a.y;
+                const distance = Math.hypot(dx, dy);
+                const angle = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+                return [a, { x: a.x + distance * Math.cos(angle), y: a.y + distance * Math.sin(angle) }];
+            };
+
+            const drawHighlights = () => {
+                const cv = highlightRef.current; if (!cv) return;
+                const ctx = cv.getContext('2d');
+                const now = performance.now();
+                ctx.clearRect(0, 0, cv.width, cv.height);
+                highlightStrokes.current = highlightStrokes.current.filter(s => s.endedAt === null || now - s.endedAt < 2000);
+                highlightStrokes.current.forEach(s => {
+                    const elapsed = s.endedAt === null ? 0 : now - s.endedAt;
+                    const fade = s.endedAt === null ? 1 : Math.min(1, Math.max(0, (2000 - elapsed) / 400));
+                    const p = s.endedAt === null && s.straight ? straightPoints(s.points) : s.points;
+                    if (!p.length) return;
+                    ctx.save();
+                    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                    ctx.globalAlpha = 0.48 * fade;
+                    ctx.strokeStyle = s.color; ctx.fillStyle = s.color; ctx.lineWidth = s.width;
+                    ctx.beginPath();
+                    if (p.length === 1) { ctx.arc(p[0].x, p[0].y, s.width / 2, 0, Math.PI * 2); ctx.fill(); }
+                    else {
+                        ctx.moveTo(p[0].x, p[0].y);
+                        for (let i = 1; i < p.length - 1; i++) ctx.quadraticCurveTo(p[i].x, p[i].y, (p[i].x + p[i + 1].x) / 2, (p[i].y + p[i + 1].y) / 2);
+                        ctx.lineTo(p[p.length - 1].x, p[p.length - 1].y); ctx.stroke();
+                    }
+                    ctx.restore();
+                });
+                highlightFrame.current = highlightStrokes.current.length ? requestAnimationFrame(drawHighlights) : null;
+            };
+
+            const startHighlightAnimation = () => {
+                if (highlightFrame.current === null) highlightFrame.current = requestAnimationFrame(drawHighlights);
+            };
+            useEffect(() => () => { if (highlightFrame.current !== null) cancelAnimationFrame(highlightFrame.current); }, []);
+
+            const render = () => {
+                if (tool === 'hl') { startHighlightAnimation(); return; }
+                const cv = canvasRef.current, ctx = cv.getContext('2d');
+                const p = shiftLine.current ? straightPoints(pts.current) : pts.current;
+                if (!snap.current) return;
+                ctx.putImageData(snap.current, 0, 0);
+                ctx.save();
+                ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                if (tool === 'eraser') { ctx.globalCompositeOperation = 'destination-out'; ctx.strokeStyle = 'rgba(0,0,0,1)'; ctx.fillStyle = 'rgba(0,0,0,1)'; ctx.lineWidth = 34; }
+                else { ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = penWidth; }
+                ctx.beginPath();
+                if (p.length === 1) { ctx.arc(p[0].x, p[0].y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill(); }
+                else {
+                    ctx.moveTo(p[0].x, p[0].y);
+                    for (let i = 1; i < p.length - 1; i++) ctx.quadraticCurveTo(p[i].x, p[i].y, (p[i].x + p[i + 1].x) / 2, (p[i].y + p[i + 1].y) / 2);
+                    ctx.lineTo(p[p.length - 1].x, p[p.length - 1].y); ctx.stroke();
+                }
+                ctx.restore();
+            };
+
+            const pos = (e) => { const r = canvasRef.current.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+            const down = (e) => {
+                if (!drawing || pid.current !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+                const cv = canvasRef.current, ctx = cv.getContext('2d');
+                const img = tool === 'hl' ? null : ctx.getImageData(0, 0, cv.width, cv.height);
+                if (img) { hist.current.push(img); if (hist.current.length > 25) hist.current.shift(); }
+                snap.current = img; pts.current = [pos(e)]; pid.current = e.pointerId;
+                shiftLine.current = (tool === 'pen' || tool === 'hl') && e.shiftKey;
+                if (tool === 'hl') highlightStrokes.current.push({ points: pts.current, color: color === '#0f172a' ? '#facc15' : color, width: highlightWidth, straight: shiftLine.current, endedAt: null });
+                cv.setPointerCapture(e.pointerId); render();
+            };
+            const move = (e) => {
+                if (pid.current !== e.pointerId) return;
+                const evs = e.nativeEvent?.getCoalescedEvents?.() || [];
+                (evs.length ? evs : [e]).forEach(s => pts.current.push(pos(s)));
+                shiftLine.current = (tool === 'pen' || tool === 'hl') && e.shiftKey;
+                if (tool === 'hl') {
+                    const active = highlightStrokes.current[highlightStrokes.current.length - 1];
+                    if (active && active.endedAt === null) active.straight = shiftLine.current;
+                }
+                render();
+            };
+            const up = (e) => {
+                if (pid.current === null) return;
+                const cv = canvasRef.current; if (cv && cv.hasPointerCapture(pid.current)) cv.releasePointerCapture(pid.current);
+                if (tool === 'pen') { shiftLine.current = e.shiftKey; render(); }
+                if (tool === 'hl') {
+                    const current = highlightStrokes.current[highlightStrokes.current.length - 1];
+                    if (current && current.endedAt === null) {
+                        current.straight = (e.type === 'pointercancel' || e.type === 'lostpointercapture') ? shiftLine.current : e.shiftKey;
+                        if (current.straight) current.points = straightPoints(current.points);
+                        current.straight = false;
+                        current.endedAt = performance.now();
+                    }
+                    startHighlightAnimation();
+                }
+                pid.current = null;
+                shiftLine.current = false;
+            };
+            const clear = () => {
+                sfx('swoosh');
+                const cv = canvasRef.current, ctx = cv.getContext('2d');
+                hist.current.push(ctx.getImageData(0, 0, cv.width, cv.height));
+                ctx.clearRect(0, 0, cv.width, cv.height);
+                highlightStrokes.current = [];
+                if (highlightRef.current) highlightRef.current.getContext('2d').clearRect(0, 0, highlightRef.current.width, highlightRef.current.height);
+            };
+            const undo = () => {
+                const cv = canvasRef.current; if (!hist.current.length) return;
+                sfx('pop-reverse'); cv.getContext('2d').putImageData(hist.current.pop(), 0, 0);
+            };
+            useEffect(() => {
+                const k = (e) => { if (e.key === 'Escape') setTool('use'); if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') undo(); };
+                window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+            }, []);
+            const pick = (t) => { sfx('pop'); setTool(cur => (cur === t && t !== 'use') ? 'use' : t); };
+
+            const tb = (on, extra = '') => `min-h-[44px] px-2.5 sm:px-3 rounded-xl font-black text-xs sm:text-sm border-2 border-b-4 active:border-b-2 transition-all flex items-center gap-1 ${on ? extra : 'bg-white text-slate-700 border-slate-300'}`;
+            const toolbar = (
+                <div className="flex flex-wrap items-center gap-1.5 bg-white/95 p-1.5 rounded-2xl shadow-md border border-white" role="toolbar" aria-label="Pizarra digital">
+                    <button onClick={() => pick('use')} aria-pressed={tool === 'use'} title="Usar la simulación (Esc)" className={tb(tool === 'use', 'bg-cyan-500 text-white border-cyan-700')}>👆 <span>Usar</span></button>
+                    <button onClick={() => pick('pen')} aria-pressed={tool === 'pen'} title="Lápiz" className={tb(tool === 'pen', 'bg-indigo-500 text-white border-indigo-700')}>✏️ <span className="hidden min-[420px]:inline">Lápiz</span></button>
+                    <button onClick={() => pick('hl')} aria-pressed={tool === 'hl'} title="Resaltador" className={tb(tool === 'hl', 'bg-yellow-300 text-slate-900 border-yellow-500')}>🖍️ <span className="hidden min-[420px]:inline">Resaltador</span></button>
+                    <button onClick={() => pick('eraser')} aria-pressed={tool === 'eraser'} title="Borrador" className={tb(tool === 'eraser', 'bg-pink-400 text-white border-pink-600')}>🧽 <span className="hidden min-[420px]:inline">Borrador</span></button>
+                    <button onClick={undo} title="Deshacer (Ctrl+Z)" aria-label="Deshacer" className={tb(false)}>↩️</button>
+                    <button onClick={clear} title="Limpiar la pizarra" className={tb(false) + ' !text-rose-600 !border-rose-300'}>🗑️ <span className="hidden min-[420px]:inline">Limpiar</span></button>
+                    {(tool === 'pen' || tool === 'hl') && (
+                        <>
+                            <div className="flex items-center gap-2 px-2 py-1 bg-slate-100 rounded-xl border border-slate-300 text-slate-800">
+                                <label htmlFor="stroke-width" className="text-xs font-black whitespace-nowrap">Grosor</label>
+                                <input id="stroke-width" type="range" min={tool === 'pen' ? 2 : 10} max={tool === 'pen' ? 24 : 60} step="1"
+                                    value={tool === 'pen' ? penWidth : highlightWidth}
+                                    onChange={e => tool === 'pen' ? setPenWidth(Number(e.target.value)) : setHighlightWidth(Number(e.target.value))}
+                                    className="w-20 sm:w-28 accent-indigo-600" />
+                                <span className="text-xs font-black tabular-nums">{tool === 'pen' ? penWidth : highlightWidth}px</span>
+                            </div>
+                            <div className="flex items-center gap-1 pl-1">
+                                {PEN_COLORS.map(c => (
+                                    <button key={c.hex} onClick={() => { sfx('pop'); setColor(c.hex); }} title={c.name} aria-label={'Color ' + c.name}
+                                        className={`!min-w-[44px] w-11 h-11 rounded-full border-[3px] transition-transform ${color === c.hex ? 'border-white outline outline-[3px] outline-slate-800 scale-105' : 'border-black/15'}`} style={{ background: c.hex }} />
+                                ))}
+                            </div>
+                        </>
+                    )}
+                </div>
+            );
+            const canvas = (
+                <>
+                    <canvas ref={highlightRef} aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 59, pointerEvents: 'none' }} />
+                    <canvas ref={canvasRef} aria-hidden="true"
+                        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 60, pointerEvents: drawing ? 'auto' : 'none', touchAction: drawing ? 'none' : 'auto', cursor: drawing ? (tool === 'eraser' ? 'cell' : 'crosshair') : 'default' }}
+                        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} />
+                </>
+            );
+            return { toolbar, canvas, tool, drawing };
+        };
+
+        // =========================================================================
+        // 5. DECORADOS Y BOTONES NEÓN
+        // =========================================================================
+        const FloatingBackground = memo(() => {
+            const symbols = [
+                String.raw`\frac{1}{f}=\frac{1}{d_o}+\frac{1}{d_i}`,
+                String.raw`n_1\sin\theta_1=n_2\sin\theta_2`,
+                String.raw`m=-\frac{d_i}{d_o}`,
+                String.raw`\frac{1}{f}=(n-1)\left(\frac{1}{R_1}-\frac{1}{R_2}\right)`,
+                String.raw`P=\frac{1}{f}`,
+                String.raw`\lambda = 532\text{ nm}`,
+                String.raw`n = 1{,}52`,
+                String.raw`F`, String.raw`F'`, String.raw`2F`
+            ];
+            const colors = ['#00f0ff', '#ff3df2', '#c6ff00', '#ffe600', '#ff8a00', '#b14bff'];
+            const els = Array.from({ length: 20 }).map((_, i) => ({
+                id: i, symbol: symbols[i % symbols.length], color: colors[i % colors.length],
+                left: `${(i * 4.9 + 2) % 95}%`, dur: `${15 + (i % 7) * 2.2}s`, delay: `-${(i * 1.8) % 21}s`,
+                size: `${1.05 + (i % 4) * 0.4}rem`, op: 0.14 + (i % 3) * 0.04
+            }));
+            return (
+                <div className="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+                    <div className="blob" style={{ background: '#ff00aa', top: '-10%', left: '-8%' }} />
+                    <div className="blob" style={{ background: '#00e5ff', top: '30%', right: '-12%', animationDelay: '-6s' }} />
+                    <div className="blob" style={{ background: '#7c3aed', bottom: '-15%', left: '25%', animationDelay: '-12s' }} />
+                    {els.map(el => (
+                        <div key={el.id} className="absolute font-black animate-floatUp m-white" style={{ left: el.left, bottom: '-15%', fontSize: el.size, opacity: el.op, animationDuration: el.dur, animationDelay: el.delay }}>
+                            <Tex tex={`\\color{${el.color}}{${el.symbol}}`} />
+                        </div>
+                    ))}
+                </div>
+            );
+        });
+
+        const Confetti = memo(() => {
+            const colors = ['#ffe600', '#00f0ff', '#ff3df2', '#c6ff00', '#b14bff', '#ff8a00'];
+            const pieces = Array.from({ length: 90 }).map((_, i) => ({
+                id: i, color: colors[i % colors.length], left: `${50 + (Math.random() * 20 - 10)}%`,
+                tx: `${(Math.random() - 0.5) * 1000}px`, ty: `${(Math.random() - 1) * 800}px`,
+                rot: `${Math.random() * 720}deg`, delay: `${Math.random() * 0.2}s`
+            }));
+            return (
+                <div className="fixed inset-0 pointer-events-none z-[200] overflow-hidden" aria-hidden="true">
+                    {pieces.map(p => (
+                        <div key={p.id} className={`absolute w-4 h-4 animate-confettiExplosion ${p.id % 2 ? 'rounded-full' : 'rounded-sm'}`}
+                            style={{ backgroundColor: p.color, boxShadow: `0 0 8px ${p.color}`, '--tx': p.tx, '--ty': p.ty, '--rot': p.rot, animationDelay: p.delay, left: p.left, top: '55%' }} />
+                    ))}
+                </div>
+            );
+        });
+
+        const useConfetti = () => {
+            const [n, setN] = useState(0);
+            const fire = useCallback(() => setN(x => x + 1), []);
+            useEffect(() => { if (!n) return; const t = setTimeout(() => setN(0), 2200); return () => clearTimeout(t); }, [n]);
+            return [n ? <Confetti key={n} /> : null, fire];
+        };
+
+        const BigBtn = ({ onClick, children, kind = 'hot', className = '', disabled = false, title, small = false }) => {
+            const k = {
+                hot: 'bg-gradient-to-r from-[#ff2e93] to-[#ff9a00] border-[#b4235f] text-white',
+                cool: 'bg-gradient-to-r from-[#00c2ff] to-[#7c3aed] border-[#4c1d95] text-white',
+                lime: 'bg-[#c6ff00] border-[#7a9c00] text-[#0a0322]',
+                ok: 'bg-gradient-to-r from-[#10b981] to-[#047857] border-[#065f46] text-white',
+                violet: 'bg-[#c4b5fd] border-[#7c3aed] text-[#2e1065]',
+                light: 'bg-white border-slate-300 text-slate-800'
+            }[kind];
+            return <button onClick={onClick} disabled={disabled} title={title} className={`min-h-[44px] ${small ? 'px-3 text-sm' : 'px-4 text-sm sm:text-base'} py-1.5 rounded-2xl font-black border-2 border-b-4 active:border-b-2 active:translate-y-0.5 transition-all disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-1.5 ${k} ${className}`}>{children}</button>;
+        };
+
+        const MuteBtn = ({ muted, onClick, className = '' }) => (
+            <button onClick={onClick} aria-label={muted ? 'Activar sonido' : 'Silenciar'} title={muted ? 'Activar sonido' : 'Silenciar'} className={`shrink-0 w-12 h-12 rounded-2xl bg-white/10 border-2 border-white/30 backdrop-blur-md text-white flex items-center justify-center hover:bg-white/20 active:scale-95 transition-all ${className}`}>
+                {muted ? <VolumeX size={22} /> : <Volume2 size={22} />}
+            </button>
+        );
+
+        // =========================================================================
+        // 6. MECÁNICAS DEL LABORATORIO DE ÓPTICA GEOMÉTRICA Y FÍSICA 2D
+        // =========================================================================
+        const OPTICS_EXPERIMENTS = [
+            {
+                id: 'single',
+                num: 1,
+                emoji: '🔍',
+                color: '#00c8ff',
+                short: 'Lente Única',
+                tag: 'Convergente / Divergente',
+                stmt: 'Experimenta con una lente delgada o gruesa: arrastra el **Objeto** o el **Foco $F$**, alterna entre **Ideal** y **Snell Realista** y observa la formación de imágenes reales y virtuales.',
+                preview: String.raw`\frac{1}{f} = \frac{1}{d_o} + \frac{1}{d_i}`,
+                guide: 'Arrastra el objeto amarillo o el foco $F$ directamente sobre el banco óptico. Cuando $d_o > f$ en una lente convergente, la imagen es **real e invertida**; cuando $d_o < f$, funciona como **lupa** (virtual y derecha).',
+                challenge: { q: 'Si una lente convergente tiene $f = 10\\text{ cm}$ y colocas el objeto a $d_o = 20\\text{ cm}$ (en $2F$), ¿a qué distancia $d_i$ (en cm) se forma la imagen?', ans: 20, unit: 'cm' }
+            },
+            {
+                id: 'eye_normal',
+                num: 2,
+                emoji: '👁️',
+                color: '#22e07a',
+                short: 'Ojo Humano Normal',
+                tag: 'Acomodación del cristalino',
+                stmt: 'Observa cómo el **cristalino** ajusta su distancia focal ($f_{\\text{ojo}}$) para enfocar los rayos exactamente sobre la **retina** a cualquier distancia del objeto.',
+                preview: String.raw`d_{\text{retina}} = 17{,}0\text{ mm}`,
+                guide: 'En el ojo emétrope (normal), los músculos ciliares cambian la curvatura del cristalino (**acomodación**) para que la imagen caiga nítida sobre la retina.',
+                challenge: { q: 'Si la distancia cristalino-retina equivale a $17\\text{ cm}$ en escala del banco y un objeto muy lejano llega con rayos paralelos, ¿cuál debe ser la focal $f$ (en cm) para enfocar en retina?', ans: 17, unit: 'cm' }
+            },
+            {
+                id: 'eye_myopia',
+                num: 3,
+                emoji: '👓',
+                color: '#ff3df2',
+                short: 'Ojo · Miopía',
+                tag: 'Corrección con lente divergente',
+                stmt: 'En el ojo **miope**, los rayos de objetos lejanos convergen **delante de la retina**. Activa la **lente correctora divergente** para llevar el foco de vuelta a la retina.',
+                preview: String.raw`f_{\text{corr}} < 0 \text{ (divergente)}`,
+                guide: 'El globo ocular miope es más alargado o el cristalino muy convergente. Una **lente divergente** ($f < 0$) abre ligeramente los rayos antes de entrar al ojo para enfocar sobre la retina.',
+                challenge: { q: 'Para corregir la miopía se usa una lente de potencia negativa. Si su focal es $f = -25\\text{ cm} = -0{,}25\\text{ m}$, ¿cuántas dioptrías ($P = 1/f$) tiene?', ans: -4, unit: 'D' }
+            },
+            {
+                id: 'eye_hyperopia',
+                num: 4,
+                emoji: '🥽',
+                color: '#ffb800',
+                short: 'Ojo · Hipermetropía',
+                tag: 'Corrección con lente convergente',
+                stmt: 'En el ojo **hipermétrope**, los rayos de objetos cercanos convergen **detrás de la retina**. Activa la **lente correctora convergente** para adelantar el enfoque.',
+                preview: String.raw`f_{\text{corr}} > 0 \text{ (convergente)}`,
+                guide: 'En la hipermetropía el ojo tiene poca potencia convergente para objetos próximos. Una **lente convergente** ($f > 0$) aporta convergencia extra para formar imagen nítida en la retina.',
+                challenge: { q: 'Una lente convergente de corrección tiene distancia focal $f = +50\\text{ cm} = 0{,}5\\text{ m}$. ¿Cuál es su potencia óptica en dioptrías ($P = 1/f$)?', ans: 2, unit: 'D' }
+            },
+            {
+                id: 'telescope',
+                num: 5,
+                emoji: '🔭',
+                color: '#a855f7',
+                short: 'Telescopio Astronómico',
+                tag: 'Objetivo + Ocular',
+                stmt: 'Sistema afocal compuesto por un **objetivo** de gran distancia focal ($f_1$) y un **ocular** de focal corta ($f_2$) separados por $L \\approx f_1 + f_2$.',
+                preview: String.raw`M = -\frac{f_{\text{obj}}}{f_{\text{oc}}}`,
+                guide: 'El objetivo forma una imagen real intermedia en su plano focal, y el ocular actúa como lupa para observarla con gran **aumento angular** $M = -f_1 / f_2$.',
+                challenge: { q: 'Si el objetivo del telescopio tiene $f_1 = 24\\text{ cm}$ y el ocular tiene $f_2 = 6\\text{ cm}$, ¿cuál es el aumento angular $|M| = f_1 / f_2$?', ans: 4, unit: '×' }
+            },
+            {
+                id: 'microscope',
+                num: 6,
+                emoji: '🔬',
+                color: '#ff6b4a',
+                short: 'Microscopio Compuesto',
+                tag: 'Doble etapa de aumento',
+                stmt: 'Combina un **objetivo** de focal muy corta ($f_1$) con un **ocular** ($f_2$) para lograr dos etapas sucesivas de amplificación sobre muestras cercanas.',
+                preview: String.raw`m_{\text{total}} = m_{\text{obj}} \cdot m_{\text{oc}}`,
+                guide: 'El objeto se coloca justo fuera del foco del objetivo ($d_o > f_1$), generando una imagen real ampliada que luego es magnificado por el ocular.',
+                challenge: { q: 'Si el objetivo produce un aumento de $10\\times$ y el ocular un aumento de $5\\times$, ¿cuál es el aumento total del microscopio?', ans: 50, unit: '×' }
+            }
+        ];
+
+        const LENS_MATERIALS = [
+            { name: 'Agua', n: 1.33 },
+            { name: 'Acrílico PMMA', n: 1.49 },
+            { name: 'Vidrio Crown', n: 1.52 },
+            { name: 'Policarbonato', n: 1.59 },
+            { name: 'Vidrio Flint', n: 1.65 },
+            { name: 'Diamante', n: 2.42 }
+        ];
+
+        const EXTERIOR_MEDIA = [
+            { name: 'Aire', n: 1.00 },
+            { name: 'Agua', n: 1.33 },
+            { name: 'Aceite', n: 1.47 }
+        ];
+
+        const WAVELENGTHS = [
+            { id: 'red', label: 'Rojo 656 nm', color: '#ff3b30', deltaN: -0.015 },
+            { id: 'green', label: 'Verde 532 nm', color: '#22c55e', deltaN: 0.0 },
+            { id: 'blue', label: 'Azul 486 nm', color: '#38bdf8', deltaN: 0.018 }
+        ];
+
+        function refract2D(dx, dy, nx, ny, n1, n2) {
+            const len = Math.hypot(dx, dy) || 1;
+            const ix = dx / len, iy = dy / len;
+            let unx = nx, uny = ny;
+            let cosI = -(ix * unx + iy * uny);
+            if (cosI < 0) {
+                unx = -unx;
+                uny = -uny;
+                cosI = -cosI;
+            }
+            const eta = n1 / n2;
+            const k = 1 - eta * eta * (1 - cosI * cosI);
+            if (k < 0) {
+                return { x: ix + 2 * cosI * unx, y: iy + 2 * cosI * uny, tir: true };
+            }
+            const factor = eta * cosI - Math.sqrt(k);
+            return { x: eta * ix + factor * unx, y: eta * iy + factor * uny, tir: false };
+        }
+
+        const Lab = ({ idx, setIdx, done, markDone, muted, toggleMute, goHome }) => {
+            const exp = OPTICS_EXPERIMENTS[idx];
+            const wb = useWhiteboard();
+            const [confetti, fire] = useConfetti();
+
+            const [physicsMode, setPhysicsMode] = useState('ideal');
+            const [waveId, setWaveId] = useState('green');
+            const [chromaticAll, setChromaticAll] = useState(false);
+            const [materialIdx, setMaterialIdx] = useState(2);
+            const [extIdx, setExtIdx] = useState(0);
+            const [customN, setCustomN] = useState(null);
+            const [incidentAngleDeg, setIncidentAngleDeg] = useState(28);
+            const [doVal, setDoVal] = useState(24.0);
+            const [fVal, setFVal] = useState(11.0);
+            const [aperturePct, setAperturePct] = useState(95);
+            const [r1Val, setR1Val] = useState(11.4);
+            const [r2Val, setR2Val] = useState(-11.4);
+            const [thickness, setThickness] = useState(2.4);
+
+            const [eyeAccomm, setEyeAccomm] = useState(17.0);
+            const [useCorrectiveLens, setUseCorrectiveLens] = useState(true);
+            const [sepL, setSepL] = useState(26.0);
+            const [f2Val, setF2Val] = useState(6.0);
+
+            const [zoom, setZoom] = useState(100);
+            const [showRays3, setShowRays3] = useState(true);
+            const [showFan, setShowFan] = useState(true);
+            const [showVirtual, setShowVirtual] = useState(true);
+            const [showGrid, setShowGrid] = useState(true);
+            const [showLabels, setShowLabels] = useState(true);
+            const [showScreen, setShowScreen] = useState(true);
+            const [screenXCm, setScreenXCm] = useState(22.0);
+            const [showRuler, setShowRuler] = useState(true);
+            const [showProtractor, setShowProtractor] = useState(false);
+
+            const [sideTab, setSideTab] = useState('controls'); // 'controls' | 'geometry' | 'equations' | 'help' | 'glossary'
+            const [retoInput, setRetoInput] = useState('');
+            const [retoRes, setRetoRes] = useState(null);
+            const [robotMsg, setRobotMsg] = useState(null);
+            const [dragging, setDragging] = useState(null);
+
+            const svgRef = useRef(null);
+
+            useEffect(() => {
+                setRobotMsg(null);
+                setRetoInput('');
+                setRetoRes(null);
+                if (exp.id === 'single') { setDoVal(24.0); setFVal(11.0); }
+                else if (exp.id === 'eye_normal') { setDoVal(32.0); setEyeAccomm(17.0); }
+                else if (exp.id === 'eye_myopia') { setDoVal(34.0); setUseCorrectiveLens(true); }
+                else if (exp.id === 'eye_hyperopia') { setDoVal(16.0); setUseCorrectiveLens(true); }
+                else if (exp.id === 'telescope') { setDoVal(38.0); setFVal(18.0); setF2Val(6.0); setSepL(24.0); }
+                else if (exp.id === 'microscope') { setDoVal(9.0); setFVal(6.5); setF2Val(7.0); setSepL(25.0); }
+            }, [exp.id]);
+
+            const wave = WAVELENGTHS.find(w => w.id === waveId) || WAVELENGTHS[1];
+            const baseNLens = customN !== null ? customN : LENS_MATERIALS[materialIdx].n;
+            const nLens = baseNLens + (physicsMode === 'snell' ? wave.deltaN : 0);
+            const nExt = EXTERIOR_MEDIA[extIdx].n;
+            const nRel = nLens / nExt;
+
+            const effectiveFocal = useMemo(() => {
+                if (exp.id === 'eye_normal') return eyeAccomm;
+                if (exp.id === 'eye_myopia') return useCorrectiveLens ? 17.0 : 12.2;
+                if (exp.id === 'eye_hyperopia') return useCorrectiveLens ? 17.0 : 23.5;
+                if (physicsMode === 'snell') {
+                    const invR1 = Math.abs(r1Val) < 0.01 ? 0 : 1 / r1Val;
+                    const invR2 = Math.abs(r2Val) < 0.01 ? 0 : 1 / r2Val;
+                    const invF = (nRel - 1) * (invR1 - invR2);
+                    return Math.abs(invF) < 1e-4 ? 999 : 1 / invF;
+                }
+                return fVal;
+            }, [exp.id, eyeAccomm, useCorrectiveLens, physicsMode, r1Val, r2Val, nRel, fVal]);
+
+            const diVal = useMemo(() => {
+                const denom = doVal - effectiveFocal;
+                if (Math.abs(denom) < 0.08) return effectiveFocal >= 0 ? 450 : -450;
+                return (effectiveFocal * doVal) / denom;
+            }, [doVal, effectiveFocal]);
+
+            const magVal = useMemo(() => (Math.abs(doVal) < 0.08 ? 1 : -diVal / doVal), [diVal, doVal]);
+            const isReal = diVal > 0 && Math.abs(diVal) < 250;
+            const isInverted = magVal < 0;
+            const powerDiopters = Math.abs(effectiveFocal) > 0.1 ? (100 / effectiveFocal) : 0;
+
+            const refractedAngleDeg = useMemo(() => {
+                const rad1 = (incidentAngleDeg * Math.PI) / 180;
+                const sin2 = (nExt * Math.sin(rad1)) / (nLens || 1);
+                if (Math.abs(sin2) > 1) return null;
+                return (Math.asin(sin2) * 180) / Math.PI;
+            }, [incidentAngleDeg, nExt, nLens]);
+
+            const applyPositionPreset = (mode) => {
+                sfx('pop');
+                const fAbs = Math.max(5, Math.min(20, Math.abs(effectiveFocal) || 11));
+                if (exp.id === 'single' && effectiveFocal < 0) setFVal(Math.abs(fVal) || 11);
+                if (mode === 'beyond2f') setDoVal(Number(Math.min(38, fAbs * 2.5).toFixed(1)));
+                else if (mode === 'at2f') setDoVal(Number(Math.min(38, fAbs * 2).toFixed(1)));
+                else if (mode === 'betweenF2F') setDoVal(Number(Math.min(38, fAbs * 1.45).toFixed(1)));
+                else if (mode === 'insideF') setDoVal(Number(Math.max(3, fAbs * 0.55).toFixed(1)));
+            };
+
+            const applyPreset = (preset) => {
+                sfx('pop');
+                if (preset === 'biconvex_sym') { setR1Val(11.4); setR2Val(-11.4); setThickness(2.4); setFVal(11.0); }
+                else if (preset === 'biconvex') { setR1Val(8.5); setR2Val(-16.0); setThickness(2.2); setFVal(10.8); }
+                else if (preset === 'planoconvex') { setR1Val(9.0); setR2Val(0); setThickness(2.0); setFVal(13.0); }
+                else if (preset === 'meniscus_pos') { setR1Val(9.5); setR2Val(20.0); setThickness(1.8); setFVal(16.0); }
+                else if (preset === 'biconcave') { setR1Val(-11.4); setR2Val(11.4); setThickness(1.3); setFVal(-11.0); }
+                else if (preset === 'planoconcave') { setR1Val(0); setR2Val(11.0); setThickness(1.3); setFVal(-13.5); }
+            };
+
+            const handleSvgMove = (e) => {
+                if (!dragging || !svgRef.current) return;
+                const rect = svgRef.current.getBoundingClientRect();
+                const viewX = ((e.clientX - rect.left) / rect.width) * 840;
+                const ox = 380;
+                const scale = (zoom / 100) * 9.5;
+                const cm = (viewX - ox) / scale;
+                if (dragging === 'object') {
+                    setDoVal(Number(Math.max(3, Math.min(38, Math.abs(cm))).toFixed(1)));
+                } else if (dragging === 'focus' && exp.id === 'single') {
+                    const nextAbs = Math.max(4, Math.min(28, Math.abs(cm)));
+                    setFVal(Number((effectiveFocal < 0 ? -nextAbs : nextAbs).toFixed(1)));
+                } else if (dragging === 'screen') {
+                    setScreenXCm(Number(Math.max(4, Math.min(42, cm)).toFixed(1)));
+                }
+            };
+
+            const checkReto = () => {
+                const val = parseFloat(retoInput.replace(',', '.').trim());
+                const ok = Math.abs(val - exp.challenge.ans) < 0.05;
+                setRetoRes(ok);
+                sfx(ok ? 'success' : 'pop-reverse');
+                if (ok) {
+                    fire();
+                    markDone(exp.id);
+                    setRobotMsg(`¡Excelente! La respuesta correcta es **${fmt(exp.challenge.ans, exp.challenge.ans % 1 === 0 ? 0 : 1)} ${exp.challenge.unit}**. 🎉`);
+                } else {
+                    setRobotMsg(`Casi… Revisa las ecuaciones en la pestaña **Ecuaciones** y vuelve a intentarlo. 💪`);
+                }
+            };
+
+            const buildRaysForWave = (wObj, ox, oy, objX, objTopY, halfAp, scale) => {
+                const nL = baseNLens + (physicsMode === 'snell' ? wObj.deltaN : 0);
+                const nR = nL / nExt;
+                let fW = effectiveFocal;
+                if (physicsMode === 'snell' && exp.id === 'single') {
+                    const invR1 = Math.abs(r1Val) < 0.01 ? 0 : 1 / r1Val;
+                    const invR2 = Math.abs(r2Val) < 0.01 ? 0 : 1 / r2Val;
+                    const invF = (nR - 1) * (invR1 - invR2);
+                    fW = Math.abs(invF) < 1e-4 ? 999 : 1 / invF;
+                }
+                const fPx = fW * scale;
+                const lensHalfThick = Math.max(6, thickness * 3.2);
+
+                const rays = [];
+                if (showRays3) {
+                    if (physicsMode === 'ideal') {
+                        const hitY = Math.max(oy - halfAp, Math.min(oy + halfAp, objTopY));
+                        const slopeOut = (oy - hitY) / (fPx || 1);
+                        const endX = 820;
+                        const endY = hitY + slopeOut * (endX - ox);
+                        rays.push({ pts: [[objX, objTopY], [ox, hitY], [endX, endY]], color: wObj.color, width: 2.3 });
+                        if (showVirtual && fPx < 0) {
+                            rays.push({ pts: [[ox, hitY], [ox + fPx, oy]], color: wObj.color, width: 1.6, dash: '5 5' });
+                        }
+                    } else {
+                        const hitY = Math.max(oy - halfAp * 0.9, Math.min(oy + halfAp * 0.9, objTopY));
+                        const x1 = ox - lensHalfThick * 0.6;
+                        const x2 = ox + lensHalfThick * 0.6;
+                        const ny1 = (hitY - oy) / (Math.max(40, Math.abs(r1Val) * scale) * (r1Val >= 0 ? 1 : -1));
+                        const rInside = refract2D(x1 - objX, hitY - objTopY, -1, ny1, nExt, nL);
+                        const midY = hitY + (rInside.y / (rInside.x || 1)) * (x2 - x1);
+                        const ny2 = (midY - oy) / (Math.max(40, Math.abs(r2Val) * scale) * (r2Val <= 0 ? 1 : -1));
+                        const rOut = refract2D(x2 - x1, midY - hitY, 1, ny2, nL, nExt);
+                        const endX = 820;
+                        const endY = midY + (rOut.y / (rOut.x || 1)) * (endX - x2);
+                        rays.push({ pts: [[objX, objTopY], [x1, hitY], [x2, midY], [endX, endY]], color: wObj.color, width: 2.3 });
+                    }
+
+                    const slopeC = (oy - objTopY) / (ox - objX || 1);
+                    rays.push({ pts: [[objX, objTopY], [ox, oy], [820, oy + slopeC * (820 - ox)]], color: '#c084fc', width: 2.0 });
+
+                    if (Math.abs(fPx) < 350) {
+                        const fx = ox - fPx;
+                        const slopeF = (oy - objTopY) / (fx - objX || 1);
+                        const hitY3 = objTopY + slopeF * (ox - objX);
+                        if (Math.abs(hitY3 - oy) <= halfAp * 1.15) {
+                            rays.push({ pts: [[objX, objTopY], [ox, hitY3], [820, hitY3]], color: '#fbbf24', width: 2.0 });
+                        }
+                    }
+                }
+
+                if (showFan) {
+                    [-0.75, -0.45, -0.15, 0.15, 0.45, 0.75].forEach(frac => {
+                        const hitY = oy + frac * halfAp;
+                        const slopeIn = (hitY - objTopY) / (ox - objX || 1);
+                        const slopeOut = slopeIn - (hitY - oy) / (fPx || 1);
+                        rays.push({
+                            pts: [[objX, objTopY], [ox, hitY], [820, hitY + slopeOut * (820 - ox)]],
+                            color: wObj.color,
+                            width: 1.15,
+                            opacity: 0.42
+                        });
+                    });
+                }
+
+                return rays;
+            };
+
+            return (
+                <div className="lab-shell relative z-10 flex flex-col gap-2 safe-x safe-t safe-b">
+                    {confetti}
+
+                    <header className="flex items-center gap-2 sm:gap-3">
+                        <button onClick={() => { sfx('swoosh'); goHome(); }} aria-label="Portada" title="Portada"
+                            className="shrink-0 h-12 px-3 rounded-2xl bg-white/10 border-2 border-white/30 backdrop-blur-md text-white flex items-center gap-1.5 font-black hover:bg-white/20 active:scale-95">
+                            <Home size={22} /><span className="hidden sm:inline">Portada</span>
+                        </button>
+                        <div className="flex-1 min-w-0 font-black leading-tight text-base sm:text-xl lg:text-2xl truncate">
+                            <IgLink className="text-[#ffe600] drop-shadow-[0_0_10px_rgba(255,230,0,0.5)] mr-1" />
+                            <span className="text-white/70"> · </span>
+                            <span className="neon-text">Óptica Geométrica y Física 2D</span>
+                        </div>
+                        <MuteBtn muted={muted} onClick={toggleMute} />
+                    </header>
+
+                    <nav className="sys-nav" aria-label="Sistemas ópticos">
+                        {OPTICS_EXPERIMENTS.map((item, i) => (
+                            <button key={item.id} onClick={() => { sfx('swoosh'); setIdx(i); }}
+                                className={`relative !min-w-0 min-h-[44px] px-2.5 rounded-2xl font-black text-xs sm:text-sm border-2 transition-all active:scale-95 flex items-center justify-center gap-1.5 ${i === idx ? 'text-[#0a0322] border-white scale-[1.02]' : 'bg-white/10 text-white border-white/25 hover:bg-white/20'}`}
+                                style={i === idx ? { background: item.color, boxShadow: `0 0 18px ${item.color}` } : {}}>
+                                <span>{item.emoji}</span>
+                                <span className="truncate">{item.num}. {item.short}</span>
+                                {done.includes(item.id) && <span className="absolute -top-1.5 -right-1 w-5 h-5 rounded-full bg-[#c6ff00] text-[#0a0322] text-[11px] leading-5 border-2 border-[#0a0322]">✓</span>}
+                            </button>
+                        ))}
+                    </nav>
+
+                    <main className="lab-main">
+                        <div className="stage relative flex flex-col rounded-[1.6rem] overflow-hidden bg-white border-[5px] border-white shadow-[0_0_0_3px_rgba(255,61,242,0.8),0_0_30px_rgba(255,61,242,0.45),0_25px_55px_rgba(0,0,0,0.5)]">
+
+                            <div className="shrink-0 bg-[#0a0322] px-2.5 sm:px-4 py-2 border-b-4" style={{ borderColor: exp.color }}>
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-black text-xs sm:text-sm text-[#0a0322]" style={{ background: exp.color }}>
+                                        {exp.emoji} Módulo {exp.num} · {exp.tag}
+                                    </span>
+                                    {wb.toolbar}
+                                </div>
+                                <p className="mt-1.5 text-white font-extrabold text-sm sm:text-base leading-snug m-head">
+                                    <Tx text={exp.stmt} hl="text-[#ffe600]" />
+                                </p>
+                            </div>
+
+                            <div className="split relative flex-1 min-h-0">
+                                {wb.canvas}
+
+                                <section className="split-main scroll-y thin-scroll relative bg-[#070d1f] p-2 sm:p-3 flex flex-col justify-between gap-2" aria-label="Banco óptico interactivo">
+                                    <div className="flex flex-wrap items-center justify-between gap-1.5 z-10">
+                                        <div className="flex flex-wrap items-center gap-1">
+                                            <button onClick={() => { sfx('pop'); setPhysicsMode('ideal'); }}
+                                                className={`min-h-[38px] px-2.5 rounded-xl text-xs font-black border transition-all ${physicsMode === 'ideal' ? 'bg-[#c6ff00] text-[#0a0322] border-white' : 'bg-white/10 text-white border-white/20'}`}>
+                                                Ideal (Gauss)
+                                            </button>
+                                            <button onClick={() => { sfx('pop'); setPhysicsMode('snell'); }}
+                                                className={`min-h-[38px] px-2.5 rounded-xl text-xs font-black border transition-all ${physicsMode === 'snell' ? 'bg-[#ff3df2] text-white border-white' : 'bg-white/10 text-white border-white/20'}`}>
+                                                Snell Realista
+                                            </button>
+                                            <button onClick={() => { sfx('pop'); setChromaticAll(c => !c); }}
+                                                className={`min-h-[38px] px-2.5 rounded-xl text-xs font-black border transition-all ${chromaticAll ? 'bg-gradient-to-r from-rose-500 via-emerald-400 to-sky-400 text-slate-950 border-white' : 'bg-white/10 text-white border-white/20'}`}>
+                                                🌈 Dispersión RGB
+                                            </button>
+                                        </div>
+
+                                        <div className="flex flex-wrap items-center gap-1">
+                                            {!chromaticAll && WAVELENGTHS.map(w => (
+                                                <button key={w.id} onClick={() => { sfx('pop'); setWaveId(w.id); }}
+                                                    className={`min-h-[38px] px-2 rounded-xl text-xs font-black border flex items-center gap-1 ${waveId === w.id ? 'bg-white text-slate-950 border-white' : 'bg-white/10 text-white border-white/20'}`}>
+                                                    <span className="w-2.5 h-2.5 rounded-full" style={{ background: w.color }} />
+                                                    <span className="hidden sm:inline">{w.label}</span>
+                                                </button>
+                                            ))}
+                                            <div className="flex items-center gap-1 bg-white/10 rounded-xl px-1.5 py-0.5 border border-white/20">
+                                                <button onClick={() => setZoom(z => Math.max(65, z - 10))} className="!min-w-[32px] !min-h-[32px] rounded-lg bg-white/10 font-black text-xs">−</button>
+                                                <span className="text-xs font-black px-1 tabular-nums">{zoom}%</span>
+                                                <button onClick={() => setZoom(z => Math.min(155, z + 10))} className="!min-w-[32px] !min-h-[32px] rounded-lg bg-white/10 font-black text-xs">+</button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="relative flex-1 min-h-[250px] rounded-2xl overflow-hidden border-2 border-cyan-400/40 bg-[#050914] shadow-inner">
+                                        <svg ref={svgRef} viewBox="0 0 840 380" preserveAspectRatio="xMidYMid meet"
+                                            onPointerMove={handleSvgMove} onPointerUp={() => setDragging(null)} onPointerLeave={() => setDragging(null)}
+                                            className="w-full h-full select-none">
+                                            <defs>
+                                                <pattern id="optGrid20" width="20" height="20" patternUnits="userSpaceOnUse">
+                                                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(148,163,184,0.13)" strokeWidth="1" />
+                                                </pattern>
+                                                <radialGradient id="eyeGlobe" cx="50%" cy="50%" r="50%">
+                                                    <stop offset="65%" stopColor="rgba(56,189,248,0.06)" />
+                                                    <stop offset="100%" stopColor="rgba(56,189,248,0.25)" />
+                                                </radialGradient>
+                                            </defs>
+
+                                            {showGrid && <rect x="0" y="0" width="840" height="380" fill="url(#optGrid20)" />}
+                                            <line x1="16" y1="190" x2="824" y2="190" stroke="rgba(255,255,255,0.4)" strokeWidth="1.8" strokeDasharray="8 6" />
+
+                                            {(() => {
+                                                const scale = (zoom / 100) * 9.5;
+                                                const ox = 380;
+                                                const oy = 190;
+                                                const objX = ox - doVal * scale;
+                                                const objH = 54 * (zoom / 100);
+                                                const objTopY = oy - objH;
+                                                const fPx = effectiveFocal * scale;
+                                                const halfAp = (72 * (aperturePct / 100)) * (zoom / 100);
+                                                const imgX = ox + diVal * scale;
+                                                const imgH = Math.max(-135, Math.min(135, magVal * objH));
+                                                const imgTopY = oy - imgH;
+                                                const activeWaves = chromaticAll ? WAVELENGTHS : [wave];
+
+                                                return (
+                                                    <g>
+                                                        {(exp.id === 'eye_normal' || exp.id === 'eye_myopia' || exp.id === 'eye_hyperopia') && (() => {
+                                                            const retinaX = ox + 17.0 * scale;
+                                                            const eyeRadius = 8.5 * scale;
+                                                            const eyeCx = retinaX - eyeRadius;
+                                                            return (
+                                                                <g>
+                                                                    <circle cx={eyeCx} cy={oy} r={eyeRadius} fill="url(#eyeGlobe)" stroke="#38bdf8" strokeWidth="2.5" />
+                                                                    <path d={`M ${retinaX - 18} ${oy - eyeRadius * 0.65} A ${eyeRadius} ${eyeRadius} 0 0 1 ${retinaX - 18} ${oy + eyeRadius * 0.65}`}
+                                                                        fill="none" stroke="#fb7185" strokeWidth="5" strokeLinecap="round" />
+                                                                    {showLabels && <text x={retinaX + 10} y={oy - 10} fontSize="13" fill="#fda4af">Retina</text>}
+                                                                    {(exp.id === 'eye_myopia' || exp.id === 'eye_hyperopia') && useCorrectiveLens && (
+                                                                        <g>
+                                                                            <ellipse cx={ox - 55} cy={oy} rx="6" ry={halfAp * 0.85} fill="rgba(198,255,0,0.22)" stroke="#c6ff00" strokeWidth="2.5" />
+                                                                            {showLabels && <text x={ox - 55} y={oy - halfAp * 0.85 - 8} textAnchor="middle" fontSize="11" fill="#c6ff00">
+                                                                                {exp.id === 'eye_myopia' ? 'Lente (-)' : 'Lente (+)'}
+                                                                            </text>}
+                                                                        </g>
+                                                                    )}
+                                                                </g>
+                                                            );
+                                                        })()}
+
+                                                        {Math.abs(fPx) < 360 && (
+                                                            <g onPointerDown={() => setDragging('focus')} className="cursor-ew-resize">
+                                                                <circle cx={ox - fPx} cy={oy} r="6" fill="#fde047" stroke="#0f172a" strokeWidth="1.5" />
+                                                                <circle cx={ox + fPx} cy={oy} r="6" fill="#fde047" stroke="#0f172a" strokeWidth="1.5" />
+                                                                {showLabels && (
+                                                                    <>
+                                                                        <text x={ox - fPx} y={oy + 20} textAnchor="middle" fontSize="13" fill="#fde047">{effectiveFocal >= 0 ? 'F' : "F'"}</text>
+                                                                        <text x={ox + fPx} y={oy + 20} textAnchor="middle" fontSize="13" fill="#fde047">{effectiveFocal >= 0 ? "F'" : 'F'}</text>
+                                                                    </>
+                                                                )}
+                                                            </g>
+                                                        )}
+
+                                                        <g>
+                                                            {effectiveFocal >= 0 ? (
+                                                                <ellipse cx={ox} cy={oy} rx={Math.max(8, thickness * 3.5)} ry={Math.max(46, halfAp)}
+                                                                    fill="rgba(56, 189, 248, 0.24)" stroke="#00f0ff" strokeWidth="3" />
+                                                            ) : (
+                                                                <path d={`M ${ox - 12} ${oy - halfAp} Q ${ox - 3} ${oy} ${ox - 12} ${oy + halfAp} L ${ox + 12} ${oy + halfAp} Q ${ox + 3} ${oy} ${ox + 12} ${oy - halfAp} Z`}
+                                                                    fill="rgba(255, 61, 242, 0.22)" stroke="#ff3df2" strokeWidth="3" />
+                                                            )}
+                                                            <line x1={ox} y1={oy - halfAp - 14} x2={ox} y2={oy + halfAp + 14} stroke="#7dd3fc" strokeWidth="1.5" strokeDasharray="4 4" />
+                                                            {showLabels && <text x={ox + 8} y={oy - halfAp - 10} fontSize="12" fill="#7dd3fc">O</text>}
+                                                        </g>
+
+                                                        {(exp.id === 'telescope' || exp.id === 'microscope') && (() => {
+                                                            const l2x = ox + sepL * scale;
+                                                            return (
+                                                                <g>
+                                                                    <ellipse cx={l2x} cy={oy} rx="8" ry={Math.max(42, halfAp * 0.85)}
+                                                                        fill="rgba(255, 61, 242, 0.24)" stroke="#ff3df2" strokeWidth="3" />
+                                                                    {showLabels && <text x={l2x + 8} y={oy - halfAp * 0.85 - 8} fontSize="12" fill="#f9a8d4">Ocular (f₂={fmt(f2Val, 1)})</text>}
+                                                                </g>
+                                                            );
+                                                        })()}
+
+                                                        {activeWaves.map((wItem) =>
+                                                            buildRaysForWave(wItem, ox, oy, objX, objTopY, halfAp, scale).map((r, rIdx) => (
+                                                                <polyline key={`${wItem.id}-${rIdx}`}
+                                                                    points={r.pts.map(p => p.join(',')).join(' ')}
+                                                                    fill="none"
+                                                                    stroke={r.color}
+                                                                    strokeWidth={r.width}
+                                                                    strokeDasharray={r.dash}
+                                                                    opacity={r.opacity ?? 0.92} />
+                                                            ))
+                                                        )}
+
+                                                        <g onPointerDown={() => setDragging('object')} className="cursor-ew-resize">
+                                                            <line x1={objX} y1={oy} x2={objX} y2={objTopY} stroke="#ffe600" strokeWidth="4.5" strokeLinecap="round" />
+                                                            <polygon points={`${objX},${objTopY - 9} ${objX - 7},${objTopY + 5} ${objX + 7},${objTopY + 5}`} fill="#ffe600" />
+                                                            {showLabels && <text x={objX} y={oy + 20} textAnchor="middle" fontSize="13" fill="#ffe600">Objeto</text>}
+                                                        </g>
+
+                                                        {Math.abs(imgX - ox) > 4 && Math.abs(imgX - ox) < 420 && (
+                                                            <g opacity={isReal ? 1 : 0.82}>
+                                                                <line x1={imgX} y1={oy} x2={imgX} y2={imgTopY}
+                                                                    stroke={isReal ? '#22e07a' : '#ff3df2'} strokeWidth="4" strokeDasharray={isReal ? undefined : '6 4'} />
+                                                                <polygon points={`${imgX},${imgTopY + (imgH >= 0 ? -8 : 8)} ${imgX - 6},${imgTopY} ${imgX + 6},${imgTopY}`}
+                                                                    fill={isReal ? '#22e07a' : '#ff3df2'} />
+                                                                {showLabels && <text x={imgX} y={oy + (imgH >= 0 ? 20 : -12)} textAnchor="middle" fontSize="13" fill={isReal ? '#6ee7b7' : '#f9a8d4'}>
+                                                                    {isReal ? 'Imagen Real' : 'Imagen Virtual'}
+                                                                </text>}
+                                                            </g>
+                                                        )}
+
+                                                        {showScreen && (() => {
+                                                            const sx = ox + screenXCm * scale;
+                                                            const focused = isReal && Math.abs(screenXCm - diVal) < 1.2;
+                                                            return (
+                                                                <g onPointerDown={() => setDragging('screen')} className="cursor-ew-resize">
+                                                                    <rect x={sx - 4} y={oy - 95} width="8" height="190" rx="4"
+                                                                        fill={focused ? '#22e07a' : 'rgba(255,255,255,0.65)'}
+                                                                        stroke={focused ? '#ffffff' : '#94a3b8'} strokeWidth="1.5" />
+                                                                    {showLabels && <text x={sx} y={oy - 102} textAnchor="middle" fontSize="11" fill={focused ? '#6ee7b7' : '#cbd5e1'}>
+                                                                        {focused ? '✨ Enfocada' : 'Pantalla'}
+                                                                    </text>}
+                                                                </g>
+                                                            );
+                                                        })()}
+
+                                                        {showRuler && (
+                                                            <g transform="translate(95, 336)">
+                                                                <rect x="0" y="0" width="650" height="24" rx="5" fill="rgba(254, 240, 138, 0.92)" />
+                                                                {Array.from({ length: 14 }).map((_, k) => (
+                                                                    <g key={k} transform={`translate(${k * 50}, 0)`}>
+                                                                        <line x1="0" y1="0" x2="0" y2="9" stroke="#0f172a" strokeWidth="1.6" />
+                                                                        <text x="0" y="20" textAnchor="middle" fontSize="10" fill="#0f172a">{(k - 6) * 5} cm</text>
+                                                                    </g>
+                                                                ))}
+                                                            </g>
+                                                        )}
+
+                                                        {showProtractor && (
+                                                            <g transform={`translate(${ox}, ${oy})`}>
+                                                                <path d="M -85 0 A 85 85 0 0 1 85 0" fill="rgba(168, 85, 247, 0.16)" stroke="#c4b5fd" strokeWidth="2" />
+                                                                <text x="0" y="-90" textAnchor="middle" fontSize="11" fill="#e9d5ff">90°</text>
+                                                            </g>
+                                                        )}
+                                                    </g>
+                                                );
+                                            })()}
+                                        </svg>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                                        <div className="rounded-xl bg-white/10 border border-white/20 px-2.5 py-1.5">
+                                            <div className="text-[10px] font-black uppercase text-cyan-300">Naturaleza</div>
+                                            <div className="text-xs sm:text-sm font-black text-white">{isReal ? 'Real' : 'Virtual'} · {isInverted ? 'Invertida' : 'Derecha'}</div>
+                                        </div>
+                                        <div className="rounded-xl bg-white/10 border border-white/20 px-2.5 py-1.5">
+                                            <div className="text-[10px] font-black uppercase text-amber-300">Focal f</div>
+                                            <div className="text-xs sm:text-sm font-black tabular-nums">{effectiveFocal >= 0 ? '+' : ''}{fmt(effectiveFocal, 1)} cm</div>
+                                        </div>
+                                        <div className="rounded-xl bg-white/10 border border-white/20 px-2.5 py-1.5">
+                                            <div className="text-[10px] font-black uppercase text-yellow-300">Objeto dₒ</div>
+                                            <div className="text-xs sm:text-sm font-black tabular-nums">{fmt(doVal, 1)} cm</div>
+                                        </div>
+                                        <div className="rounded-xl bg-white/10 border border-white/20 px-2.5 py-1.5">
+                                            <div className="text-[10px] font-black uppercase text-emerald-300">Imagen dᵢ</div>
+                                            <div className="text-xs sm:text-sm font-black tabular-nums">{diVal >= 0 ? '+' : ''}{fmt(diVal, 1)} cm</div>
+                                        </div>
+                                        <div className="rounded-xl bg-white/10 border border-white/20 px-2.5 py-1.5 col-span-2 sm:col-span-1">
+                                            <div className="text-[10px] font-black uppercase text-pink-300">Aumento m</div>
+                                            <div className="text-xs sm:text-sm font-black tabular-nums">{fmt(magVal, 2)}×</div>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <aside className="split-side flex flex-col gap-2 p-2.5 sm:p-3 bg-gradient-to-b from-[#f5e1ff] to-[#d9c2ff] text-slate-800">
+                                    <div className="grid grid-cols-5 gap-1 bg-white/80 p-1 rounded-2xl border-2 border-white">
+                                        <button onClick={() => { sfx('pop'); setSideTab('controls'); }}
+                                            className={`min-h-[38px] rounded-xl font-black text-[11px] transition-all ${sideTab === 'controls' ? 'bg-[#ff2e93] text-white shadow' : 'text-slate-700'}`}>
+                                            🎛️ Par.
+                                        </button>
+                                        <button onClick={() => { sfx('pop'); setSideTab('geometry'); }}
+                                            className={`min-h-[38px] rounded-xl font-black text-[11px] transition-all ${sideTab === 'geometry' ? 'bg-[#ff2e93] text-white shadow' : 'text-slate-700'}`}>
+                                            📐 Lentes
+                                        </button>
+                                        <button onClick={() => { sfx('pop'); setSideTab('equations'); }}
+                                            className={`min-h-[38px] rounded-xl font-black text-[11px] transition-all ${sideTab === 'equations' ? 'bg-[#ff2e93] text-white shadow' : 'text-slate-700'}`}>
+                                            ∑ Fórm.
+                                        </button>
+                                        <button onClick={() => { sfx('pop'); setSideTab('help'); }}
+                                            className={`min-h-[38px] rounded-xl font-black text-[11px] transition-all ${sideTab === 'help' ? 'bg-[#ff2e93] text-white shadow' : 'text-slate-700'}`}>
+                                            ❓ Ayuda
+                                        </button>
+                                        <button onClick={() => { sfx('pop'); setSideTab('glossary'); }}
+                                            className={`min-h-[38px] rounded-xl font-black text-[11px] transition-all ${sideTab === 'glossary' ? 'bg-[#ff2e93] text-white shadow' : 'text-slate-700'}`}>
+                                            📖 Datos
+                                        </button>
+                                    </div>
+
+                                    <div className="scroll-y thin-scroll flex-1 min-h-0 flex flex-col gap-2 pr-0.5">
+                                        {sideTab === 'controls' && (
+                                            <>
+                                                <div className="rounded-2xl bg-white p-2.5 border-2 border-white shadow-sm flex flex-col gap-2">
+                                                    <div className="text-xs font-black uppercase text-[#7c3aed]">Posición, Focal y Apertura</div>
+                                                    {exp.id === 'single' && (
+                                                        <div className="grid grid-cols-2 gap-1">
+                                                            <button onClick={() => applyPositionPreset('beyond2f')} className="min-h-[34px] px-2 rounded-xl bg-indigo-50 border border-indigo-200 text-[11px] font-black text-indigo-900">dₒ &gt; 2f (Reducida)</button>
+                                                            <button onClick={() => applyPositionPreset('at2f')} className="min-h-[34px] px-2 rounded-xl bg-indigo-50 border border-indigo-200 text-[11px] font-black text-indigo-900">dₒ = 2f (Igual)</button>
+                                                            <button onClick={() => applyPositionPreset('betweenF2F')} className="min-h-[34px] px-2 rounded-xl bg-indigo-50 border border-indigo-200 text-[11px] font-black text-indigo-900">f &lt; dₒ &lt; 2f (Ampliada)</button>
+                                                            <button onClick={() => applyPositionPreset('insideF')} className="min-h-[34px] px-2 rounded-xl bg-pink-50 border border-pink-200 text-[11px] font-black text-pink-900">dₒ &lt; f (Modo Lupa)</button>
+                                                        </div>
+                                                    )}
+                                                    <label className="flex flex-col gap-1 text-xs font-extrabold">
+                                                        <div className="flex justify-between"><span>Diafragma de Apertura</span><span className="text-cyan-700 font-black">{aperturePct}%</span></div>
+                                                        <input type="range" min="25" max="100" step="5" value={aperturePct} onChange={e => setAperturePct(Number(e.target.value))} className="accent-cyan-600" />
+                                                    </label>
+                                                </div>
+
+                                                <div className="rounded-2xl bg-white p-2.5 border-2 border-white shadow-sm flex flex-wrap gap-1.5">
+                                                    <button onClick={() => setShowRays3(v => !v)} className={`min-h-[38px] px-2.5 rounded-xl text-xs font-black border ${showRays3 ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-slate-100 text-slate-700 border-slate-300'}`}>3 Rayos</button>
+                                                    <button onClick={() => setShowFan(v => !v)} className={`min-h-[38px] px-2.5 rounded-xl text-xs font-black border ${showFan ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-slate-100 text-slate-700 border-slate-300'}`}>Abanico</button>
+                                                    <button onClick={() => setShowVirtual(v => !v)} className={`min-h-[38px] px-2.5 rounded-xl text-xs font-black border ${showVirtual ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-slate-100 text-slate-700 border-slate-300'}`}>Virtuales</button>
+                                                    <button onClick={() => setShowScreen(v => !v)} className={`min-h-[38px] px-2.5 rounded-xl text-xs font-black border ${showScreen ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-slate-100 text-slate-700 border-slate-300'}`}>Pantalla</button>
+                                                    <button onClick={() => setShowRuler(v => !v)} className={`min-h-[38px] px-2.5 rounded-xl text-xs font-black border ${showRuler ? 'bg-amber-400 text-slate-950 border-amber-500' : 'bg-slate-100 text-slate-700 border-slate-300'}`}>Regla</button>
+                                                    <button onClick={() => setShowProtractor(v => !v)} className={`min-h-[38px] px-2.5 rounded-xl text-xs font-black border ${showProtractor ? 'bg-purple-600 text-white border-purple-700' : 'bg-slate-100 text-slate-700 border-slate-300'}`}>Transportador</button>
+                                                    <button onClick={() => setShowGrid(v => !v)} className={`min-h-[38px] px-2.5 rounded-xl text-xs font-black border ${showGrid ? 'bg-slate-800 text-white border-slate-900' : 'bg-slate-100 text-slate-700 border-slate-300'}`}>Cuadrícula</button>
+                                                    <button onClick={() => setShowLabels(v => !v)} className={`min-h-[38px] px-2.5 rounded-xl text-xs font-black border ${showLabels ? 'bg-slate-800 text-white border-slate-900' : 'bg-slate-100 text-slate-700 border-slate-300'}`}>Etiquetas</button>
+                                                </div>
+
+                                                <div className="rounded-2xl bg-white p-2.5 border-2 border-[#c4b5fd] shadow-sm flex flex-col gap-1.5">
+                                                    <div className="text-xs font-black uppercase text-[#7c3aed]">🎯 Reto en la pizarra</div>
+                                                    <p className="text-xs font-bold text-slate-700 leading-snug"><Tx text={exp.challenge.q} /></p>
+                                                    <div className="flex flex-wrap items-center gap-1.5">
+                                                        <input value={retoInput} onChange={e => { setRetoInput(e.target.value); setRetoRes(null); }}
+                                                            onKeyDown={e => { if (e.key === 'Enter' && retoInput.trim()) checkReto(); }}
+                                                            inputMode="decimal" placeholder="?"
+                                                            className="w-20 min-h-[40px] rounded-xl border-2 border-purple-300 focus:border-[#ff2e93] outline-none text-center font-black text-base text-slate-900 bg-purple-50" />
+                                                        <span className="font-black text-xs text-slate-700">{exp.challenge.unit}</span>
+                                                        <BigBtn kind="lime" small onClick={checkReto} disabled={!retoInput.trim()}>✔ Comprobar</BigBtn>
+                                                        {retoRes !== null && (
+                                                            <span className={`font-black text-xs ${retoRes ? 'text-emerald-600' : 'text-rose-600 animate-shake'}`}>
+                                                                {retoRes ? '✅ ¡Correcto!' : '❌ Revisa'}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </>
+                                        )}
+
+                                        {sideTab === 'geometry' && (
+                                            <>
+                                                <div className="rounded-2xl bg-white p-2.5 border-2 border-white shadow-sm flex flex-col gap-2">
+                                                    <div className="text-xs font-black uppercase text-[#7c3aed]">Medios Ópticos (nₗ y nₘ)</div>
+                                                    <div className="flex flex-wrap gap-1">
+                                                        {LENS_MATERIALS.map((m, iMat) => (
+                                                            <button key={m.name} onClick={() => { sfx('pop'); setCustomN(null); setMaterialIdx(iMat); }}
+                                                                className={`min-h-[36px] px-2 rounded-xl text-xs font-black border ${customN === null && materialIdx === iMat ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-slate-100 text-slate-800 border-slate-300'}`}>
+                                                                {m.name} ({m.n})
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                    <div className="flex flex-wrap items-center gap-1.5 text-xs font-extrabold">
+                                                        <span>Exterior:</span>
+                                                        {EXTERIOR_MEDIA.map((mE, iExt) => (
+                                                            <button key={mE.name} onClick={() => { sfx('pop'); setExtIdx(iExt); }}
+                                                                className={`min-h-[34px] px-2 rounded-xl border ${extIdx === iExt ? 'bg-cyan-600 text-white border-cyan-700' : 'bg-slate-100 text-slate-800 border-slate-300'}`}>
+                                                                {mE.name} ({mE.n})
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                    <div className="flex justify-between text-xs font-black text-slate-700 border-t pt-1">
+                                                        <span>Índice nₗ: {fmt(nLens, 3)}</span>
+                                                        <span>Relativo nₗ/nₘ: {fmt(nRel, 3)}</span>
+                                                    </div>
+                                                </div>
+
+                                                <div className="rounded-2xl bg-white p-2.5 border-2 border-white shadow-sm flex flex-col gap-2">
+                                                    <div className="text-xs font-black uppercase text-[#7c3aed]">Perfiles y Radios R₁ / R₂</div>
+                                                    <div className="grid grid-cols-2 gap-1">
+                                                        <button onClick={() => applyPreset('biconvex_sym')} className="min-h-[36px] px-2 rounded-xl bg-cyan-50 border border-cyan-300 text-xs font-black">Biconvexa Sim.</button>
+                                                        <button onClick={() => applyPreset('biconvex')} className="min-h-[36px] px-2 rounded-xl bg-cyan-50 border border-cyan-300 text-xs font-black">Biconvexa</button>
+                                                        <button onClick={() => applyPreset('planoconvex')} className="min-h-[36px] px-2 rounded-xl bg-cyan-50 border border-cyan-300 text-xs font-black">Planoconvexa</button>
+                                                        <button onClick={() => applyPreset('meniscus_pos')} className="min-h-[36px] px-2 rounded-xl bg-cyan-50 border border-cyan-300 text-xs font-black">Menisco (+)</button>
+                                                        <button onClick={() => applyPreset('biconcave')} className="min-h-[36px] px-2 rounded-xl bg-pink-50 border border-pink-300 text-xs font-black">Bicóncava</button>
+                                                        <button onClick={() => applyPreset('planoconcave')} className="min-h-[36px] px-2 rounded-xl bg-pink-50 border border-pink-300 text-xs font-black">Planocóncava</button>
+                                                    </div>
+                                                    <label className="flex flex-col gap-1 text-xs font-extrabold">
+                                                        <div className="flex justify-between"><span>Radio Cara 1 (R₁)</span><span>{r1Val === 0 ? '∞ (Plana)' : `${fmt(r1Val, 1)} cm`}</span></div>
+                                                        <input type="range" min="-25" max="25" step="0.5" value={r1Val} onChange={e => setR1Val(Number(e.target.value))} className="accent-indigo-600" />
+                                                    </label>
+                                                    <label className="flex flex-col gap-1 text-xs font-extrabold">
+                                                        <div className="flex justify-between"><span>Radio Cara 2 (R₂)</span><span>{r2Val === 0 ? '∞ (Plana)' : `${fmt(r2Val, 1)} cm`}</span></div>
+                                                        <input type="range" min="-25" max="25" step="0.5" value={r2Val} onChange={e => setR2Val(Number(e.target.value))} className="accent-purple-600" />
+                                                    </label>
+                                                    <label className="flex flex-col gap-1 text-xs font-extrabold">
+                                                        <div className="flex justify-between"><span>Diafragma de Apertura</span><span className="text-cyan-700 font-black">{aperturePct}%</span></div>
+                                                        <input type="range" min="25" max="100" step="5" value={aperturePct} onChange={e => setAperturePct(Number(e.target.value))} className="accent-cyan-600" />
+                                                    </label>
+                                                </div>
+                                            </>
+                                        )}
+
+                                        {sideTab === 'equations' && (
+                                            <div className="flex flex-col gap-2 m-step">
+                                                <div className="rounded-2xl bg-white p-2.5 border-2 border-white shadow-sm">
+                                                    <div className="text-xs font-black uppercase text-[#c026d3] mb-1">1. Ecuación de Lentes Delgadas</div>
+                                                    <Tex block tex={String.raw`\dfrac{1}{f} = \dfrac{1}{d_o} + \dfrac{1}{d_i}`} />
+                                                    <Tex block tex={String.raw`\dfrac{1}{${fmt(effectiveFocal, 1)}} = \dfrac{1}{${fmt(doVal, 1)}} + \dfrac{1}{${fmt(diVal, 1)}}`} />
+                                                </div>
+                                                <div className="rounded-2xl bg-white p-2.5 border-2 border-white shadow-sm">
+                                                    <div className="text-xs font-black uppercase text-[#c026d3] mb-1">2. Constructor de Lentes y Snell</div>
+                                                    <Tex block tex={String.raw`\dfrac{1}{f} = \left(\dfrac{n_l}{n_m} - 1\right)\left(\dfrac{1}{R_1} - \dfrac{1}{R_2}\right)`} />
+                                                    <Tex block tex={String.raw`n_1 \sin\theta_1 = n_2 \sin\theta_2`} />
+                                                </div>
+                                                <div className="rounded-2xl bg-emerald-50 p-2.5 border-2 border-emerald-400 m-final">
+                                                    <div className="text-xs font-black uppercase text-emerald-700 mb-1">★ Aumento y Potencia Óptica</div>
+                                                    <Tex block tex={String.raw`m = -\dfrac{d_i}{d_o} = ${fmt(magVal, 2)}\times, \quad P = ${fmt(powerDiopters, 2)}\text{ D}`} />
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {sideTab === 'help' && (
+                                            <div className="rounded-2xl bg-white p-3 border-2 border-white shadow-sm flex flex-col gap-2 text-xs text-slate-800 leading-relaxed font-bold">
+                                                <div className="text-xs font-black uppercase text-[#7c3aed] border-b pb-1">❓ Guía de Ayuda e Interacción</div>
+                                                <p><strong>1. Banco Óptico:</strong> Arrastra con el ratón o el dedo el <strong>Objeto</strong> amarillo, el foco <strong>F</strong> o la <strong>Pantalla</strong> verde para modificar sus posiciones en tiempo real.</p>
+                                                <p><strong>2. Modos Físicos:</strong> Cambia entre <em>Ideal (Gauss)</em> para fórmulas estándar y <em>Snell Realista</em> para cálculos exactos con refracción vectorial en caras esféricas.</p>
+                                                <p><strong>3. Herramientas:</strong> Utiliza la barra superior de la pizarra para trazar notas con lápiz, resaltar conceptos clave o usar la regla graduada.</p>
+                                            </div>
+                                        )}
+
+                                        {sideTab === 'glossary' && (
+                                            <div className="rounded-2xl bg-white p-3 border-2 border-white shadow-sm flex flex-col gap-2 text-xs text-slate-800 leading-relaxed font-bold">
+                                                <div className="text-xs font-black uppercase text-[#7c3aed] border-b pb-1">📖 Glosario y Datos Dados en Tiempo Real</div>
+                                                <div className="flex flex-col gap-1.5">
+                                                    <div><strong>$d_o$ (Distancia objeto):</strong> <span className="text-indigo-700 font-black">{fmt(doVal, 1)} cm</span>. Posición del objeto respecto al centro de la lente.</div>
+                                                    <div><strong>$d_i$ (Distancia imagen):</strong> <span className="text-emerald-700 font-black">{fmt(diVal, 1)} cm</span>. Ubicación donde convergen los rayos para formar la imagen.</div>
+                                                    <div><strong>$f$ (Distancia focal):</strong> <span className="text-amber-700 font-black">{fmt(effectiveFocal, 1)} cm</span>. Distancia desde el centro óptico hasta el foco principal.</div>
+                                                    <div><strong>$m$ (Aumento lateral):</strong> <span className="text-pink-700 font-black">{fmt(magVal, 2)}×</span>. Relación de tamaño entre la imagen y el objeto.</div>
+                                                    <div><strong>$P$ (Potencia óptica):</strong> <span className="text-purple-700 font-black">{fmt(powerDiopters, 2)} D</span>. Capacidad de convergencia o divergencia expresada en dioptrías ($1/f$).</div>
+                                                    <div><strong>$n_l / n_m$:</strong> <span className="text-cyan-700 font-black">{fmt(nLens, 3)} / {fmt(nExt, 3)}</span>. Índices de refracción absoluto del medio de la lente y medio externo.</div>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <RobotSays text={robotMsg || exp.guide} step={retoRes ? 2 : 1} maxSteps={2} highlight={!!robotMsg} />
+
+                                    <div className="flex gap-1.5 items-stretch">
+                                        <BigBtn kind="violet" onClick={() => { sfx('pop-reverse'); setIdx(Math.max(0, idx - 1)); }} disabled={idx === 0} className="px-3">
+                                            <ChevronLeft size={20} /><span>Anterior</span>
+                                        </BigBtn>
+                                        <div className="shrink-0 min-w-[3.2rem] rounded-2xl bg-[#7c3aed] text-white font-black flex items-center justify-center text-sm px-2">
+                                            {idx + 1}/{OPTICS_EXPERIMENTS.length}
+                                        </div>
+                                        <BigBtn kind={idx === OPTICS_EXPERIMENTS.length - 1 ? 'ok' : 'hot'}
+                                            onClick={() => { sfx('swoosh'); if (idx < OPTICS_EXPERIMENTS.length - 1) setIdx(idx + 1); else goHome(); }}
+                                            className="flex-1 min-w-0">
+                                            <span className="truncate">{idx < OPTICS_EXPERIMENTS.length - 1 ? `Módulo ${idx + 2}` : '¡Volver a Portada!'}</span>
+                                            <ChevronRight size={20} />
+                                        </BigBtn>
+                                    </div>
+                                </aside>
+                            </div>
+                        </div>
+                    </main>
+
+                    <footer className="text-center text-[11px] font-bold text-white/45 flex items-center justify-center gap-1.5">
+                        <Rocket size={12} /> <IgLink /> · Arrastra el Objeto, el Foco F o la Pantalla · Esc vuelve a «Usar»
+                    </footer>
+                </div>
+            );
+        };
+
+        const Cover = ({ start, done, muted, toggleMute }) => (
+            <div className="relative z-10 screen-min flex flex-col safe-x safe-t safe-b">
+                <div className="flex justify-end"><MuteBtn muted={muted} onClick={toggleMute} /></div>
+                <div className="flex-1 w-full max-w-[110rem] mx-auto flex flex-col items-center gap-3 sm:gap-4 pb-4">
+                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border-2 border-yellow-300/70 backdrop-blur-md font-black text-[#ffe600] text-sm sm:text-base">
+                        <Rocket size={18} /> <IgLink />
+                    </div>
+                    <h1 className="text-center font-black uppercase tracking-tight leading-[0.95] text-[2rem] min-[420px]:text-5xl sm:text-6xl lg:text-7xl">
+                        <span className="neon-text-big">Laboratorio de Óptica</span><br />
+                        <span className="neon-text-big">Geométrica y Física 2D</span>
+                    </h1>
+                    <p className="text-center text-white/85 font-extrabold text-sm sm:text-lg">
+                        Lentes · Ley de Snell · Dispersión RGB · Ojo Humano · Telescopio · Microscopio
+                    </p>
+                    <div className="w-full max-w-2xl">
+                        <RobotSays
+                            text={String.raw`¡Hola! Soy el **Búho Óptico de ig:@choq.yn**. Elige un sistema y experimenta en tiempo real: arrastra el **Objeto** o el **Foco**, prueba los atajos $d_o$ y $2f$, activa **Snell Realista** y resuelve el **reto** en la pizarra. 🦉✨`}
+                            step={1}
+                            maxSteps={3}
+                        />
+                    </div>
+                    <BigBtn kind="hot" onClick={() => start(0)} className="text-lg sm:text-xl px-8 shadow-[0_0_24px_rgba(255,46,147,0.6)]">
+                        🚀 ¡Empezar con Lente Única!
+                    </BigBtn>
+
+                    <div className="w-full grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3 mt-1">
+                        {OPTICS_EXPERIMENTS.map((e, i) => (
+                            <button key={e.id} onClick={() => start(i)}
+                                className="group relative text-left rounded-[1.4rem] border-[3px] border-white/25 bg-white/10 backdrop-blur-md p-3 hover:border-yellow-300 hover:-translate-y-1 active:scale-[0.98] transition-all overflow-hidden flex flex-col gap-2">
+                                <div className="absolute inset-0 opacity-30 pointer-events-none" style={{ background: `linear-gradient(135deg, ${e.color}, transparent 70%)` }} />
+                                <div className="relative flex items-center gap-2">
+                                    <span className="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg text-[#0a0322]" style={{ background: e.color, boxShadow: `0 0 14px ${e.color}` }}>
+                                        {e.num}
+                                    </span>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="font-black text-white text-sm sm:text-base leading-tight">{e.emoji} {e.short}</div>
+                                        <div className="text-[11px] sm:text-xs font-bold text-white/65">{e.tag}</div>
+                                    </div>
+                                    {done.includes(e.id) && <span className="shrink-0 w-7 h-7 rounded-full bg-[#c6ff00] text-[#0a0322] font-black flex items-center justify-center text-sm">✓</span>}
+                                </div>
+                                <div className="relative rounded-xl bg-white/95 px-2 py-1.5 m-card text-center overflow-hidden">
+                                    <Tex tex={e.preview} />
+                                </div>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+                <footer className="text-center text-[11px] sm:text-xs font-bold text-white/45">
+                    <IgLink /> · Laboratorio de Óptica Geométrica y Física 2D
+                </footer>
+            </div>
+        );
+
+        const App = () => {
+            const [view, setView] = useState('cover');
+            const [idx, setIdx] = useState(0);
+            const [muted, setMuted] = useState(false);
+            const [done, setDone] = useState(() => {
+                try { return JSON.parse(localStorage.getItem('tp20_optica_done') || '[]'); } catch (e) { return []; }
+            });
+
+            const markDone = useCallback((id) => setDone(d => {
+                if (d.includes(id)) return d;
+                const n = [...d, id];
+                try { localStorage.setItem('tp20_optica_done', JSON.stringify(n)); } catch (e) {}
+                return n;
+            }), []);
+
+            useEffect(() => {
+                const h = () => { AudioController.init(); AudioController.startBGM(); };
+                window.addEventListener('pointerdown', h, { once: true });
+                return () => window.removeEventListener('pointerdown', h);
+            }, []);
+
+            const toggleMute = () => { AudioController.init(); setMuted(AudioController.toggleMute()); };
+            const start = (i) => { AudioController.init(); AudioController.startBGM(); sfx('swoosh'); setIdx(i); setView('lab'); window.scrollTo(0, 0); };
+            const pick = (i) => { setIdx(i); window.scrollTo(0, 0); };
+
+            return (
+                <div className="app-bg relative screen-min overflow-x-hidden font-['Nunito']">
+                    <FloatingBackground />
+                    {view === 'cover'
+                        ? <Cover start={start} done={done} muted={muted} toggleMute={toggleMute} />
+                        : <Lab key={idx} idx={idx} setIdx={pick} done={done} markDone={markDone} muted={muted} toggleMute={toggleMute} goHome={() => { setView('cover'); window.scrollTo(0, 0); }} />}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
 </body>
 </html>
-```[cite: 2, 3, 4]
